@@ -1,0 +1,142 @@
+# Android-APK für mich und Freunde (kein Store, kein iOS).
+# - Jeder Push auf main mit App-/Engine-Änderungen: signierte APK als Vorab-Release "Testversion" (Tag: testversion).
+# - Echte Versionen: release-please pflegt einen Release-PR; wird er gemergt, entsteht Release app-vX.Y.Z mit APK.
+# Gleicher Signierschlüssel für alle Builds, Build-Nummer steigt immer -> Updates installieren sich über die alte Version.
+name: Android Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.41.7'
+
+jobs:
+  release-please:
+    name: Release-PR pflegen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      app_exists: ${{ steps.dirs.outputs.app_exists }}
+      app_changed: ${{ steps.filter.outputs.app }}
+      release_created: ${{ steps.rp.outputs['app--release_created'] }}
+      tag_name: ${{ steps.rp.outputs['app--tag_name'] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: dirs
+        run: echo "app_exists=$([ -f app/pubspec.yaml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            app:
+              - 'app/**'
+              - 'packages/kniffex_engine/**'
+      - id: rp
+        if: steps.dirs.outputs.app_exists == 'true'
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    name: APK bauen
+    needs: release-please
+    if: >-
+      needs.release-please.outputs.app_exists == 'true' && (
+        github.event_name == 'workflow_dispatch' ||
+        needs.release-please.outputs.release_created == 'true' ||
+        needs.release-please.outputs.app_changed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Signierschlüssel bereitstellen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KNIFFEX_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Secret KNIFFEX_KEYSTORE_BASE64 fehlt"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kniffex-release.jks"
+          echo "KNIFFEX_KEYSTORE_PATH=$RUNNER_TEMP/kniffex-release.jks" >> "$GITHUB_ENV"
+
+      - name: Version bestimmen
+        id: ver
+        run: |
+          name=$(grep -E '^version:' app/pubspec.yaml | sed -E 's/version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          # Monoton steigende Build-Nummer (versionCode) für alle Builds dieses Workflows.
+          code=$(( 1000 + ${{ github.run_number }} ))
+          if [ "${{ needs.release-please.outputs.release_created }}" = "true" ]; then
+            label="$name"; tag="${{ needs.release-please.outputs.tag_name }}"
+          else
+            label="$name-test.$code"; tag="testversion"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Abhängigkeiten, Tests
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: APK bauen (signiert)
+        working-directory: app
+        env:
+          KNIFFEX_KEYSTORE_PASSWORD: ${{ secrets.KNIFFEX_KEYSTORE_PASSWORD }}
+          KNIFFEX_KEY_ALIAS: ${{ secrets.KNIFFEX_KEY_ALIAS }}
+          KNIFFEX_KEY_PASSWORD: ${{ secrets.KNIFFEX_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --build-name="${{ steps.ver.outputs.name }}" --build-number="${{ steps.ver.outputs.code }}"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/kniffex-${{ steps.ver.outputs.label }}.apk"
+          # Sicherstellen, dass wirklich mit dem Release-Schlüssel signiert wurde (nicht Debug).
+          bt=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$bt/apksigner" verify --print-certs "$RUNNER_TEMP/kniffex-${{ steps.ver.outputs.label }}.apk" | tee /dev/stderr | grep -q "CN=Kniffex"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kniffex-${{ steps.ver.outputs.label }}
+          path: ${{ runner.temp }}/kniffex-${{ steps.ver.outputs.label }}.apk
+          retention-days: 14
+
+      - name: Release aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          LABEL: ${{ steps.ver.outputs.label }}
+        run: |
+          apk="$RUNNER_TEMP/kniffex-$LABEL.apk"
+          if [ "$TAG" = "testversion" ]; then
+            gh release delete testversion --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+            gh release create testversion "$apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "Testversion $LABEL" \
+              --notes "Automatischer Build vom $(date -u +%d.%m.%Y) aus main (${GITHUB_SHA::7}). Kann Fehler enthalten. Installation: APK auf dem Handy öffnen, 'Unbekannte Apps installieren' erlauben."
+          else
+            gh release upload "$TAG" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
+          fi

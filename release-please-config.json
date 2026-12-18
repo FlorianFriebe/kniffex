@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-component-in-tag": true,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "packages": {
+    "app": {
+      "release-type": "dart",
+      "component": "app",
+      "package-name": "kniffex",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": []
+    }
+  }
+}

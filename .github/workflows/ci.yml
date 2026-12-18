@@ -1,0 +1,104 @@
+# Prüfungen für jeden PR und jeden Push auf main (nur Linux-Runner, kostet im Free-Kontingent nichts extra).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.41.7'
+
+jobs:
+  changes:
+    name: Änderungen erkennen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      engine: ${{ steps.filter.outputs.engine }}
+      app: ${{ steps.filter.outputs.app }}
+      app_exists: ${{ steps.dirs.outputs.app_exists }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: dirs
+        run: echo "app_exists=$([ -f app/pubspec.yaml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            engine:
+              - 'packages/kniffex_engine/**'
+              - '.github/workflows/ci.yml'
+            app:
+              - 'app/**'
+              - 'packages/kniffex_engine/**'
+              - '.github/workflows/ci.yml'
+
+  engine:
+    name: Engine (Dart)
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/kniffex_engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
+
+  app:
+    name: App (Flutter)
+    needs: changes
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.app_exists == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  ci-gate:
+    name: CI bestanden
+    needs: [changes, engine, app]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ergebnis prüfen
+        run: |
+          for r in "${{ needs.changes.result }}" "${{ needs.engine.result }}" "${{ needs.app.result }}"; do
+            case "$r" in success|skipped) ;; *) echo "Job-Ergebnis: $r"; exit 1;; esac
+          done
