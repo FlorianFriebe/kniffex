@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     </sc-if>
     <div style="background-color:var(--tray);background-image:repeating-conic-gradient(rgba(255,255,255,.04) 0 25%,transparent 0 50%);background-size:4px 4px;box-shadow:inset 3px 3px 0 0 rgba(0,0,0,.45),inset -2px -2px 0 0 rgba(255,255,255,.08);padding:16px 10px 14px;display:flex;justify-content:space-evenly;align-items:center;perspective:420px">
       <sc-for list="{{dice}}" as="dv" hint-placeholder-count="5">
-        <button onClick="{{dv.tap}}" aria-pressed="{{dv.pressed}}" aria-label="{{dv.aria}}" style="{{dv.style}}"><sc-for list="{{dv.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for><sc-if value="{{dv.held}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-7px;right:-7px;width:14px;height:14px;background:var(--onHeld);color:var(--hFace);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--hFace)"><svg width="8" height="9" viewBox="0 0 6 7" fill="currentColor"><path d="M1 0h4v1h1v2H5V1H1v2H0V1h1zM0 3h6v4H0z"/></svg></span></sc-if></button>
+        <button onClick="{{dv.tap}}" aria-pressed="{{dv.pressed}}" aria-label="{{dv.aria}}" style="{{dv.style}}"><sc-for list="{{dv.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for></button>
       </sc-for>
     </div>
     <div style="display:flex;gap:10px;height:52px;align-items:center">

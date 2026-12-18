@@ -11,7 +11,7 @@ Quelle der Wahrheit: `docs/design/design-system.md` (Themes, Tokens, Element-Spr
 - Fremde Assets, Balatro-Swirl, Font `m6x11`, Marke „Kniffel“/Schmidt-Logos, kopierte Block-Layouts. Feld heißt „Fünferpasch“.
 - Weiche Schatten (`blurRadius > 0`), Verläufe als Hauptgestaltung, abgerundete Material-Karten, Ripple-Splash.
 - Hart kodierte Farben in Widgets — nur Rollen-Tokens (`KniffexColors`, `KniffexDiceTheme`, `KniffexMetrics`, `KniffexMotion`).
-- Zustand nur über Farbe (gehalten, gestrichen, Warnung, Bonus, führend brauchen immer zusätzlich Form/Symbol/Dither).
+- Zustand nur über Farbe (gestrichen, Warnung, Bonus, führend brauchen zusätzlich Form/Symbol/Dither). Ausnahme: gehaltene Würfel = nur Farbwechsel auf die Held-Rampe + leichtes Anheben, **kein Schloss-Symbol** (Entscheidung Product Owner).
 - Dauer-Animation im Punkteblock. Der Block bleibt ruhig.
 
 ## Immer
@@ -20,6 +20,11 @@ Quelle der Wahrheit: `docs/design/design-system.md` (Themes, Tokens, Element-Spr
 - Würfel: Draufsicht, Radius ≈16 %, innere Fase, harter Versatzschatten; 3D-Kippen nur beim Würfeln, gestuft (`steps`).
 - Juice nur an Höhepunkten (Würfeln, Eintragen, Bonus 63, Fünferpasch, Spielende), skaliert über Juice-Stärke Aus/Dezent/Voll; Reduce Motion → keine Bewegung, nur Farbwechsel/Flash ≤ 1 Frame.
 - Jede neue Farbe als Token in allen 5 Themes (Papier, Filz-Grün, Nacht-Neon, Wirtshaus-Holz, Schiefer-Kontrast) mit Kontrast ≥ 4,5:1 für Text.
+
+## Weitere Skills im Projekt
+- `impeccable` → `critique`, `bolder`, `colorize`, `delight`, `polish`, `audit` (native) für Design-Reviews. Kniffex-Stil hat Vorrang.
+- `emil-*` → Animationen finden, verbessern, reviewen (Timing < 300 ms für UI, Choreografie); in Flutter mit gestuften Kurven.
+- `flutter-*`, `dart-run-static-analysis` → Widget-Previews, Widget-Tests, Layout-Fehler, responsive Layouts, Analyse.
 
 ## Qualitäts-Check vor Abgabe
 1. Sieht es im Theme „Papier“ UND einem dunklen Theme gut aus?
