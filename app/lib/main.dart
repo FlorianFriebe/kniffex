@@ -26,8 +26,6 @@ class KniffexApp extends StatefulWidget {
 class _KniffexAppState extends State<KniffexApp> with WidgetsBindingObserver {
   late Future<void> _loaded;
   bool _awake = false;
-  final _light = KniffexDesign.theme(Brightness.light);
-  final _dark = KniffexDesign.theme(Brightness.dark);
   SessionController get session => widget.session;
 
   @override
@@ -74,71 +72,126 @@ class _KniffexAppState extends State<KniffexApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  ThemeData _themeFor(
+    Preferences prefs, {
+    required Brightness platformBrightness,
+    required bool disableAnimations,
+  }) => buildKniffexThemeData(
+    tableTheme: prefs.resolveTableTheme(platformBrightness),
+    diceSkin: prefs.diceSkin,
+    juiceLevel: prefs.juiceLevel,
+    reduceMotion: prefs.reduceMotion || disableAnimations,
+    hapticsEnabled: prefs.haptics,
+    largeNumbers: prefs.largeNumbers,
+    leftHanded: prefs.leftHanded,
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: session,
-    builder: (context, _) => MaterialApp(
-      title: 'Kniffex',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('de'),
-      supportedLocales: const [Locale('de')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: _light,
-      darkTheme: _dark,
-      themeMode: session.preferences.theme,
-      themeAnimationDuration: Duration.zero,
-      builder: (context, child) => Column(
-        children: [
-          if (session.saveFailed)
-            Material(
-              color: context.design.colors.warning,
-              child: SafeArea(
-                bottom: false,
-                child: ListTile(
-                  title: const Text('Speichern fehlgeschlagen'),
-                  trailing: TextButton(
-                    onPressed: session.retrySave,
-                    child: const Text('Erneut versuchen'),
+    builder: (context, _) {
+      final prefs = session.preferences;
+      final lightTheme = _themeFor(
+        prefs,
+        platformBrightness: Brightness.light,
+        disableAnimations: false,
+      );
+      final darkTheme = _themeFor(
+        prefs,
+        platformBrightness: Brightness.dark,
+        disableAnimations: false,
+      );
+
+      return MaterialApp(
+        title: 'Kniffex',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('de'),
+        supportedLocales: const [Locale('de')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: prefs.followSystemTheme ? ThemeMode.system : ThemeMode.light,
+        themeAnimationDuration: Duration.zero,
+        builder: (context, child) {
+          final platformBrightness = MediaQuery.platformBrightnessOf(context);
+          final disableAnimations = MediaQuery.disableAnimationsOf(context);
+          final resolvedTheme = _themeFor(
+            prefs,
+            platformBrightness: platformBrightness,
+            disableAnimations: disableAnimations,
+          );
+          final colors = resolvedTheme.extension<KniffexColors>()!;
+
+          return Theme(
+            data: resolvedTheme,
+            child: Column(
+              children: [
+                if (session.saveFailed)
+                  Material(
+                    color: colors.dangerFill,
+                    child: SafeArea(
+                      bottom: false,
+                      child: ListTile(
+                        title: Text(
+                          'Speichern fehlgeschlagen',
+                          style: TextStyle(
+                            color: colors.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        trailing: TextButton(
+                          onPressed: session.retrySave,
+                          child: Text(
+                            'Erneut versuchen',
+                            style: TextStyle(color: colors.accentDanger),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Expanded(child: child!),
+              ],
+            ),
+          );
+        },
+        home: FutureBuilder<void>(
+          future: _loaded,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return TableSurface(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Die gespeicherten Spiele konnten nicht geladen werden.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: context.kxColors.onBackground),
+                      ),
+                      SizedBox(height: context.kxMetrics.spaceMd),
+                      KerbeButton(
+                        onTap: () => setState(_load),
+                        child: const Text('Erneut versuchen'),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-          Expanded(child: child!),
-        ],
-      ),
-      home: FutureBuilder<void>(
-        future: _loaded,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Paper(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Die gespeicherten Spiele konnten nicht geladen werden.',
-                    ),
-                    PlateButton(
-                      onTap: () => setState(_load),
-                      child: const Text('Erneut versuchen'),
-                    ),
-                  ],
+              );
+            }
+            if (snapshot.connectionState != ConnectionState.done) {
+              return TableSurface(
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: context.kxColors.accentPrimary,
+                    semanticsLabel: 'Spiele werden geladen',
+                  ),
                 ),
-              ),
-            );
-          }
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Paper(
-              child: Center(
-                child: CircularProgressIndicator(
-                  semanticsLabel: 'Spiele werden geladen',
-                ),
-              ),
-            );
-          }
-          return StartScreen(session);
-        },
-      ),
-    ),
+              );
+            }
+            return StartScreen(session);
+          },
+        ),
+      );
+    },
   );
 }
