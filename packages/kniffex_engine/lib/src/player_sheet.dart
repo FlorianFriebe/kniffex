@@ -2,6 +2,12 @@ part of '../kniffex_engine.dart';
 
 /// An immutable scorecard for one player or team.
 final class PlayerSheet {
+  /// Upper subtotal needed to earn the upper bonus.
+  static const upperBonusThreshold = 63;
+
+  /// Bonus awarded once the upper subtotal reaches [upperBonusThreshold].
+  static const upperBonusPoints = 35;
+
   /// Creates an empty sheet with the given [rules].
   const PlayerSheet.empty({this.rules = const RuleSet()})
     : scores = const {},
@@ -23,7 +29,8 @@ final class PlayerSheet {
   int get upperSubtotal => _subtotal(upper: true);
 
   /// Awards 35 points once the upper subtotal reaches 63.
-  int get upperBonus => upperSubtotal >= 63 ? 35 : 0;
+  int get upperBonus =>
+      upperSubtotal >= upperBonusThreshold ? upperBonusPoints : 0;
 
   /// Difference from three matching dice in each filled upper cell.
   ///
@@ -58,7 +65,7 @@ final class PlayerSheet {
     if (!_isRepeatKniffel(roll)) return roll.score(category, rules);
     return switch (rules.jokerMode) {
       JokerMode.none => roll.score(category, rules),
-      JokerMode.anyCellMaxScore => category._maxScore,
+      JokerMode.anyCellMaxScore => category.maxScore,
       JokerMode.fittingCellRealValue => switch (category) {
         Category(face: int()) ||
         Category.threeOfAKind ||
@@ -70,7 +77,7 @@ final class PlayerSheet {
   }
 
   bool _isRepeatKniffel(_Roll roll) =>
-      roll.isKniffel && scores[Category.kniffel] == Category.kniffel._maxScore;
+      roll.isKniffel && scores[Category.kniffel] == Category.kniffel.maxScore;
 
   PlayerSheet _enter(Category category, int points, {int extra = 0}) =>
       PlayerSheet._(rules, {

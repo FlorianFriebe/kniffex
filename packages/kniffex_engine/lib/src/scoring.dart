@@ -41,19 +41,20 @@ enum Category {
   /// Sum of all dice.
   chance(30);
 
-  const Category(this._maxScore, {this.face});
+  const Category(this.maxScore, {this.face});
 
-  final int _maxScore;
+  /// Highest score for this cell, excluding sheet-wide bonuses.
+  final int maxScore;
 
   /// The matching die face for an upper cell, or null for a lower cell.
   final int? face;
 
   bool _acceptsScore(int points) {
-    if (points < 0 || points > _maxScore) return false;
+    if (points < 0 || points > maxScore) return false;
     if (face case final int face) return points % face == 0;
     return switch (this) {
       threeOfAKind || fourOfAKind || chance => points >= 5,
-      _ => points == _maxScore,
+      _ => points == maxScore,
     };
   }
 }
@@ -118,7 +119,7 @@ final class _Roll {
 
   int score(Category category, RuleSet rules) {
     if (category.face case final int face) return _counts[face] * face;
-    final maxScore = category._maxScore;
+    final maxScore = category.maxScore;
     return switch (category) {
       Category.threeOfAKind => _mostOfAKind >= 3 ? _sum : 0,
       Category.fourOfAKind => _mostOfAKind >= 4 ? _sum : 0,

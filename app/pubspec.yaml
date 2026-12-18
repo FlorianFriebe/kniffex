@@ -1,0 +1,39 @@
+name: kniffex
+description: Ein digitaler Kniffelblock für den gemeinsamen Spieleabend.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  kniffex_engine:
+    path: ../packages/kniffex_engine
+  shared_preferences: ^2.5.3
+  wakelock_plus: ^1.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/Jersey15-OFL.txt
+    - assets/fonts/Jersey25-OFL.txt
+    - assets/fonts/Inter-OFL.txt
+  fonts:
+    - family: Jersey 15
+      fonts:
+        - asset: assets/fonts/Jersey15-Regular.ttf
+    - family: Jersey 25
+      fonts:
+        - asset: assets/fonts/Jersey25-Regular.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf

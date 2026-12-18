@@ -2,6 +2,23 @@ import 'package:kniffex_engine/kniffex_engine.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('each exposed cell maximum is its highest legal direct score', () {
+    final game = Game(['a']);
+    for (final category in Category.values) {
+      expect(
+        game
+            .enterScore('a', category, category.maxScore)
+            .sheets['a']!
+            .scores[category],
+        category.maxScore,
+      );
+      expect(
+        () => game.enterScore('a', category, category.maxScore + 1),
+        throwsArgumentError,
+      );
+    }
+  });
+
   test('upper bonus starts at 63 and progress tracks filled targets', () {
     final game = Game(['a'])
         .enterScore('a', Category.ones, 2)
@@ -39,8 +56,10 @@ void main() {
         .enterScore('a', Category.chance, 20)
         .sheets['a']!;
     expect(exact.upperSubtotal, 63);
+    expect(exact.upperSubtotal, PlayerSheet.upperBonusThreshold);
     expect(exact.bonusProgress, 0);
     expect(exact.upperBonus, 35);
+    expect(exact.upperBonus, PlayerSheet.upperBonusPoints);
     expect(exact.lowerSubtotal, 20);
     expect(exact.total, 118);
     final ahead = Game(['a']).enterScore('a', Category.threes, 12).sheets['a']!;
