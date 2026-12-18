@@ -1,0 +1,255 @@
+# Entwurf für: .github/workflows/ci.yml
+# Phase 1: Sofort aktivierbar (nur packages/kniffex_engine existiert bereits).
+# Phase 2: Sobald app/ und backend/ existieren, laufen diese Jobs automatisch mit,
+#          sobald die jeweiligen Verzeichnisse vorhanden sind (Guard-Check integriert).
+# Hinweis: Nach Umbenennung master -> main unverändert nutzen; bei Verbleib auf
+#          master unten zweimal "main" durch "master" ersetzen.
+
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  # Bricht veraltete PR-Runs bei neuem Push sofort ab (spart Runner-Minuten).
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Zentrale SDK-Versionen – bei Bedarf auf Flutter 3.47.x / 3.50.x anpassen
+  # oder via flutter-version-file (z. B. .flutter-version) steuern.
+  DART_SDK_VERSION: '3.11.0'
+  FLUTTER_VERSION: '3.50.3'
+  NODE_VERSION: '22'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Pfadfilter (läuft in ~5 s auf ubuntu-latest, verhindert hängende Checks)
+  # ---------------------------------------------------------------------------
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      engine: ${{ steps.filter.outputs.engine }}
+      app: ${{ steps.filter.outputs.app }}
+      backend: ${{ steps.filter.outputs.backend }}
+      app_exists: ${{ steps.dirs.outputs.app_exists }}
+      backend_exists: ${{ steps.dirs.outputs.backend_exists }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check which monorepo components exist
+        id: dirs
+        run: |
+          if [ -f "app/pubspec.yaml" ]; then
+            echo "app_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f "backend/package.json" ]; then
+            echo "backend_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect changed paths
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            engine:
+              - 'packages/kniffex_engine/**'
+              - '.github/workflows/ci.yml'
+            app:
+              - 'app/**'
+              - 'packages/kniffex_engine/**'
+              - '.github/workflows/ci.yml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/ci.yml'
+
+  # ---------------------------------------------------------------------------
+  # 2. Pure Dart Regel- & Punkte-Engine (Phase 1 – sofort aktiv)
+  # ---------------------------------------------------------------------------
+  engine:
+    name: Engine (Dart)
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/kniffex_engine
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ env.DART_SDK_VERSION }}
+
+      - name: Cache Pub dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-engine-${{ runner.os }}-${{ hashFiles('packages/kniffex_engine/pubspec.yaml') }}
+          restore-keys: |
+            pub-engine-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run unit tests with coverage
+        run: |
+          dart test --reporter=expanded --coverage=coverage
+          dart pub global activate coverage
+          dart pub global run coverage:format_coverage \
+            --lcov \
+            --in=coverage \
+            --out=coverage/lcov.info \
+            --report-on=lib
+
+      - name: Upload engine coverage artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-engine
+          path: packages/kniffex_engine/coverage/lcov.info
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # 3. Flutter App (Phase 2 – läuft auf günstigem Linux-Runner, NICHT macOS!)
+  # ---------------------------------------------------------------------------
+  app:
+    name: App (Flutter Linux)
+    needs: changes
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.app_exists == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter SDK (cached)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Static analysis
+        run: flutter analyze --fatal-infos
+
+      - name: Run unit & widget tests with coverage
+        run: flutter test --coverage
+
+      - name: Upload app coverage artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-app
+          path: app/coverage/lcov.info
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # 4. Cloudflare Workers + Durable Objects Backend (Phase 2)
+  # ---------------------------------------------------------------------------
+  backend:
+    name: Backend (Cloudflare Worker)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' && needs.changes.outputs.backend_exists == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js (npm cached)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Worker & Durable Object tests
+        run: npm test
+
+      - name: Validate Wrangler bundle (dry-run)
+        run: npx wrangler deploy --dry-run
+
+  # ---------------------------------------------------------------------------
+  # 5. Einziger Required Status Check im Branch-Schutz / Ruleset
+  # ---------------------------------------------------------------------------
+  ci-gate:
+    name: CI Gate
+    needs: [changes, engine, app, backend]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Evaluate all component job results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          ENGINE_RESULT: ${{ needs.engine.result }}
+          APP_RESULT: ${{ needs.app.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+        run: |
+          echo "changes=$CHANGES_RESULT engine=$ENGINE_RESULT app=$APP_RESULT backend=$BACKEND_RESULT"
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::changes job failed ($CHANGES_RESULT)"
+            exit 1
+          fi
+          for res in "$ENGINE_RESULT" "$APP_RESULT" "$BACKEND_RESULT"; do
+            if [ "$res" != "success" ] && [ "$res" != "skipped" ]; then
+              echo "::error::Component CI job did not succeed ($res)"
+              exit 1
+            fi
+          done
+          echo "All required checks passed or were cleanly skipped."

@@ -1,0 +1,314 @@
+# Entwurf für: .github/workflows/internal-build.yml
+# Phase 2 (Artifact-Modus) & Phase 3 (Google Play Internal Track + optional iOS TestFlight).
+#
+# Kostenoptimiertes Design:
+#   - Push auf main (app/** oder packages/kniffex_engine/**): baut NUR Android (~$0,03 auf Linux).
+#   - iOS (macos-26, $0,062/Min.): läuft NICHT bei jedem Push, sondern nur:
+#       1) manuell per workflow_dispatch (build_ios: true)
+#       2) optional 1x wöchentlich sonntags, UND nur wenn sich in den letzten 7 Tagen
+#          etwas in app/** oder packages/kniffex_engine/** geändert hat.
+
+name: Internal Test Builds
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'packages/kniffex_engine/**'
+  schedule:
+    # Wöchentlicher iOS-Regressions-Check (Sonntag 03:00 UTC) – max. 4x/Monat.
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      build_android:
+        description: 'Build Android internal artifact / Play Internal Track'
+        type: boolean
+        default: true
+      build_ios:
+        description: 'Build iOS IPA on macos-26 (kostenpflichtige macOS-Minuten!)'
+        type: boolean
+        default: false
+      upload_ios_testflight:
+        description: 'Upload iOS IPA to TestFlight (erfordert ASC-Secrets, Phase 3)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keine abgebrochenen Store-Uploads; pro Event-Typ serialisieren.
+  group: internal-build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+  JAVA_VERSION: '21'
+  XCODE_VERSION: '26.4.1'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Version, Build-Nummer & Weekly-Diff-Gate (5 s auf ubuntu-latest)
+  # ---------------------------------------------------------------------------
+  prepare:
+    name: Prepare build metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version_name: ${{ steps.meta.outputs.version_name }}
+      build_number: ${{ steps.meta.outputs.build_number }}
+      run_android: ${{ steps.plan.outputs.run_android }}
+      run_ios: ${{ steps.plan.outputs.run_ios }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Für das 7-Tage-Diff-Gate im Weekly-Schedule brauchen wir etwas History.
+          fetch-depth: 50
+          persist-credentials: false
+
+      - name: Compute version name & monotonic build number
+        id: meta
+        run: |
+          VERSION_NAME=$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' app/pubspec.yaml)
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not parse version from app/pubspec.yaml"
+            exit 1
+          fi
+          # Minuten seit 2026-01-01 00:00 UTC: streng monoton über alle Workflows,
+          # Re-Run-sicher und jahrzehntelang unter dem Android-Limit (2.100.000.000).
+          BUILD_NUMBER=$(( ($(date -u +%s) - 1767225600) / 60 ))
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Prepared internal build: ${VERSION_NAME}+${BUILD_NUMBER}"
+
+      - name: Decide which platforms to build
+        id: plan
+        run: |
+          RUN_ANDROID="false"
+          RUN_IOS="false"
+
+          if [ "${{ github.event_name }}" = "push" ]; then
+            RUN_ANDROID="true"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RUN_ANDROID="${{ inputs.build_android }}"
+            RUN_IOS="${{ inputs.build_ios }}"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            # Starte teuren macOS-Runner nur, wenn in den letzten 7 Tagen Mobile-Code geändert wurde.
+            RECENT_COMMITS=$(git log --since="7 days ago" --oneline -- app/ packages/kniffex_engine/ | wc -l)
+            if [ "$RECENT_COMMITS" -gt 0 ]; then
+              RUN_IOS="true"
+            fi
+          fi
+
+          echo "run_android=$RUN_ANDROID" >> "$GITHUB_OUTPUT"
+          echo "run_ios=$RUN_IOS" >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------------------
+  # 2. Android Internal Build (ubuntu-latest, ~4-6 Min. ≈ $0,03)
+  # ---------------------------------------------------------------------------
+  android-internal:
+    name: Android Internal Build
+    needs: prepare
+    if: needs.prepare.outputs.run_android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write # Für GCP Workload Identity Federation (OIDC) in Phase 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Set up Flutter SDK (cached)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      # Phase 3: Upload-Keystore nur decodieren, wenn Play-Upload aktiviert ist.
+      - name: Configure Android signing (Phase 3)
+        if: vars.ENABLE_PLAY_INTERNAL == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/kniffex-upload.jks"
+          cat > app/android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$RUNNER_TEMP/kniffex-upload.jks
+          EOF
+
+      - name: Build Android App Bundle (Phase 3)
+        if: vars.ENABLE_PLAY_INTERNAL == 'true'
+        working-directory: app
+        run: |
+          flutter build appbundle --release \
+            --build-name="${{ needs.prepare.outputs.version_name }}" \
+            --build-number="${{ needs.prepare.outputs.build_number }}" \
+            --obfuscate \
+            --split-debug-info=build/symbols/android
+
+      - name: Build Android APK (Phase 2 Artifact-Modus ohne Store-Konto)
+        if: vars.ENABLE_PLAY_INTERNAL != 'true'
+        working-directory: app
+        run: |
+          flutter build apk --release \
+            --build-name="${{ needs.prepare.outputs.version_name }}" \
+            --build-number="${{ needs.prepare.outputs.build_number }}"
+
+      - name: Upload APK artifact (Phase 2)
+        if: vars.ENABLE_PLAY_INTERNAL != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kniffex-android-${{ needs.prepare.outputs.version_name }}+${{ needs.prepare.outputs.build_number }}
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+      - name: Authenticate to Google Cloud via OIDC (Phase 3)
+        if: vars.ENABLE_PLAY_INTERNAL == 'true'
+        id: gcp_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAY_SERVICE_ACCOUNT }}
+
+      - name: Upload to Google Play Internal Track (Phase 3)
+        if: vars.ENABLE_PLAY_INTERNAL == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.gcp_auth.outputs.credentials_file_path }}
+          packageName: ${{ vars.ANDROID_PACKAGE_NAME }}
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          mappingFile: app/build/app/outputs/mapping/release/mapping.txt
+          track: internal
+          status: completed
+
+      - name: Clean up signing artifacts
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kniffex-upload.jks" app/android/key.properties
+
+  # ---------------------------------------------------------------------------
+  # 3. iOS Internal / Weekly Smoke Build (macos-26, Xcode 26)
+  # ---------------------------------------------------------------------------
+  ios-internal:
+    name: iOS Internal / Smoke Build
+    needs: prepare
+    if: needs.prepare.outputs.run_ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select pinned Xcode 26 toolchain
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Set up Flutter SDK (cached)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Cache SwiftPM packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('app/pubspec.lock', 'app/ios/**/Package.resolved') }}
+          restore-keys: |
+            swiftpm-${{ runner.os }}-
+
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      # Ohne TestFlight-Upload reicht ein schneller unsigned Compile-Smoke-Test.
+      - name: Build unsigned iOS release (Smoke-Test)
+        if: inputs.upload_ios_testflight != true
+        working-directory: app
+        run: |
+          flutter build ios --release --no-codesign \
+            --build-name="${{ needs.prepare.outputs.version_name }}" \
+            --build-number="${{ needs.prepare.outputs.build_number }}"
+
+      # Optional: Signiertes IPA + TestFlight-Upload per App Store Connect API Key.
+      - name: Archive & export signed IPA (Xcode Cloud Signing)
+        if: inputs.upload_ios_testflight == true
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          cd app
+          flutter build ios --release --no-codesign \
+            --build-name="${{ needs.prepare.outputs.version_name }}" \
+            --build-number="${{ needs.prepare.outputs.build_number }}" \
+            --obfuscate \
+            --split-debug-info=build/symbols/ios
+          cd ios
+          xcodebuild \
+            -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -archivePath build/Runner.xcarchive \
+            archive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/Runner.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/ipa \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Upload IPA to TestFlight (ohne Warten auf Apple-Processing!)
+        if: inputs.upload_ios_testflight == true
+        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
+        with:
+          app-path: app/ios/build/ipa/Runner.ipa
+          app-type: ios
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          backend: appstore-api
+          uses-non-exempt-encryption: 'false'
+          wait-for-processing: 'false'
+
+      - name: Clean up Apple API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

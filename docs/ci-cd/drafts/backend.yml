@@ -1,0 +1,123 @@
+# Entwurf für: .github/workflows/backend.yml
+# Phase 2/3: Cloudflare Workers + Durable Objects (SQLite, EU-Jurisdiction).
+#
+# Ablauf:
+#   - Push auf main (backend/** geändert): automatischer Deploy auf STAGING + Smoke-Test.
+#   - Production-Deploy: NUR über workflow_call aus release-please.yml (backend-v* Release)
+#     oder expliziten manuellen Start (workflow_dispatch).
+#   - Hintergrund: Durable-Object-Migrationen sind atomar und nicht rückrollbar;
+#     deshalb wird jede Änderung zuerst isoliert auf Staging ausgerollt und geprüft.
+
+name: Backend Deploy (Cloudflare)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+  workflow_call:
+    inputs:
+      target_environment:
+        description: 'Target Cloudflare environment (staging or production)'
+        type: string
+        required: true
+      deploy_ref:
+        description: 'Git tag or commit ref to deploy'
+        type: string
+        default: main
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Zielumgebung'
+        type: choice
+        default: staging
+        options:
+          - staging
+          - production
+      deploy_ref:
+        description: 'Git-Ref / Tag (Standard: main)'
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  # Pro Umgebung serialisieren, laufende Deploys / DO-Migrationen nie abbrechen!
+  group: backend-deploy-${{ inputs.target_environment || 'staging' }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.target_environment || 'staging' }})
+    runs-on: ubuntu-latest
+    # Hinweis: GitHub Environments auf privaten Repos erfordern GitHub Pro.
+    # Solange Free genutzt wird, Zeile "environment:" auskommentieren und
+    # Secrets auf Repo-Ebene pflegen.
+    environment: ${{ inputs.target_environment || 'staging' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.deploy_ref || github.ref }}
+          persist-credentials: false
+
+      - name: Set up Node.js (npm cached)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run typecheck & tests before deploy
+        working-directory: backend
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Deploy Worker to Staging
+        if: (inputs.target_environment || 'staging') == 'staging'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: backend
+          environment: staging
+          command: deploy
+
+      - name: Deploy Worker to Production
+        if: inputs.target_environment == 'production'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: backend
+          # Default-Ziel in wrangler.jsonc ist Production (eigener DO-Namespace).
+          command: deploy
+
+      - name: Health smoke-test
+        env:
+          TARGET_ENV: ${{ inputs.target_environment || 'staging' }}
+          STAGING_HEALTH_URL: ${{ vars.STAGING_HEALTH_URL }}
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: |
+          URL="$STAGING_HEALTH_URL"
+          if [ "$TARGET_ENV" = "production" ]; then
+            URL="$PROD_HEALTH_URL"
+          fi
+          if [ -z "$URL" ]; then
+            echo "::notice::No health URL configured for $TARGET_ENV; skipping smoke-test."
+            exit 0
+          fi
+          echo "Checking $URL ..."
+          curl --fail --silent --show-error --retry 3 --retry-delay 3 "$URL"
+          echo "Smoke-test passed."

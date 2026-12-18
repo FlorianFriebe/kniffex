@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spielen · Echte Würfel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Jersey+25&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.paper{background-color:#f3eee1;background-image:radial-gradient(rgba(26,45,90,.07) 1px,transparent 1.3px),radial-gradient(rgba(130,100,50,.06) 1px,transparent 1.3px);background-size:5px 5px,7px 7px;background-position:0 0,2px 3px}
+.dith{background-image:repeating-conic-gradient(rgba(26,45,90,.16) 0 25%,transparent 0 50%);background-size:4px 4px}
+.k{background:#fbf9f3;box-shadow:0 -3px 0 0 #1a2d5a,0 3px 0 0 #1a2d5a,-3px 0 0 0 #1a2d5a,3px 0 0 0 #1a2d5a,0 7px 0 0 #0f1c3d,inset 3px 3px 0 0 rgba(255,255,255,.6),inset -3px -3px 0 0 rgba(26,45,90,.1)}
+.kl{background:#f8f5ec;box-shadow:0 -3px 0 0 #1a2d5a,0 3px 0 0 #1a2d5a,-3px 0 0 0 #1a2d5a,3px 0 0 0 #1a2d5a,0 5px 0 0 #0f1c3d,inset 2px 2px 0 0 #fff}
+.kd{background:#1a2d5a;color:#f3eee1;box-shadow:0 -3px 0 0 #0f1c3d,0 3px 0 0 #0f1c3d,-3px 0 0 0 #0f1c3d,3px 0 0 0 #0f1c3d,0 7px 0 0 #08112a,inset 3px 3px 0 0 rgba(255,255,255,.12)}
+.ky{background:#ffe28a;color:#1a2d5a;box-shadow:0 -3px 0 0 #1a2d5a,0 3px 0 0 #1a2d5a,-3px 0 0 0 #1a2d5a,3px 0 0 0 #1a2d5a,0 6px 0 0 #0f1c3d,inset 3px 3px 0 0 rgba(255,255,255,.55),inset -3px -3px 0 0 rgba(180,130,20,.35)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.6px;color:#4a5f8f}
+.jx{font-family:'Jersey 15',sans-serif;font-weight:400;line-height:1}
+@keyframes vRollA{0%{transform:none}22%{transform:translateY(-8px) scale(1.3) rotateX(160deg) rotateZ(-25deg)}52%{transform:translateY(-4px) scale(1.34) rotateX(300deg) rotateY(200deg) rotateZ(18deg)}80%{transform:scale(.92) rotateX(360deg) rotateY(360deg) rotateZ(0)}90%{transform:scale(1.06)}100%{transform:none}}
+@keyframes vRollB{0%{transform:none}22%{transform:translateY(-8px) scale(1.3) rotateY(-160deg) rotateZ(25deg)}52%{transform:translateY(-4px) scale(1.34) rotateY(-300deg) rotateX(-200deg) rotateZ(-18deg)}80%{transform:scale(.92) rotateY(-360deg) rotateX(-360deg) rotateZ(0)}90%{transform:scale(1.06)}100%{transform:none}}
+@keyframes vShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes vIn{0%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.anim,.anim *{animation:none!important}}
+</style>
+</helmet>
+<div class="paper" style="width:390px;height:844px;box-sizing:border-box;font-family:'Inter',sans-serif;color:#1a2d5a;display:flex;flex-direction:column;padding:50px 16px 20px;overflow:hidden;">
+  <div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 3px">
+    <a href="VStart.dc.html" class="kl" aria-label="Menü" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z"/></svg></a>
+    <div class="k" style="flex:1;height:44px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;box-sizing:border-box">
+      <span style="width:12px;height:12px;background:#34508c;flex:none" aria-hidden="true"></span>
+      <span class="jx" style="font-size:24px">{{pname}}</span>
+      <span style="font-size:11px;font-weight:700;color:#4a5f8f;flex:1">Spiel 2/6</span>
+      <button onClick="{{prev}}" aria-label="Vorheriger Spieler" style="width:36px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10 2h2v2h-2v2H8v2h2v2h2v2h-2v2H8v-2H6v-2H4V8h2V6h2V4h2z"/></svg></button>
+      <button onClick="{{next}}" aria-label="Nächster Spieler" style="width:36px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2h2v2h2v2h2v2h2v2h-2v2H8v2H6v2H4v-2h2v-2h2V8H6V6H4z"/></svg></button>
+    </div>
+    <a href="VVergleich.dc.html" class="kl" aria-label="Alle Spieler vergleichen" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2h14v12H1zm2 2v2h3V4zm5 0v2h5V4zM3 8v4h3V8zm5 0v4h5V8z"/></svg></a>
+  </div>
+  <div class="k" style="margin:18px 3px 0;display:flex;flex-direction:column">
+    <div class="dith" style="display:grid;grid-template-columns:108px 32px repeat(6,minmax(0,1fr));height:24px;border-bottom:2px solid #1a2d5a">
+      <span class="lbl" style="display:flex;align-items:center;padding-left:8px">SPIEL</span><span style="border-left:1px solid #1a2d5a"></span>
+      <sc-for list="{{games}}" as="g" hint-placeholder-count="6"><span style="{{g.style}}">{{g.label}}</span></sc-for>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="19">
+      <div class="{{r.cls}}" style="{{r.line}}">
+        <span style="display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;font-weight:{{r.weight}}">
+          <sc-if value="{{r.hasFace}}" hint-placeholder-val="{{ false }}">
+            <span style="width:15px;height:15px;border:1.5px solid #1a2d5a;border-radius:3px;background:#fff;display:grid;grid-template-columns:repeat(3,2px);gap:1px;padding:2px;box-sizing:border-box;flex:none">
+              <sc-for list="{{r.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for>
+            </span>
+          </sc-if>
+          {{r.label}}
+        </span>
+        <span style="border-left:1px solid #1a2d5a;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#34508c">{{r.hint}}</span>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.v}}</button></sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <div class="kd" style="position:relative;margin:auto 3px 7px;padding:12px;display:flex;flex-direction:column;gap:12px">
+    <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+      <div class="k anim" role="status" style="position:absolute;left:10px;right:10px;top:-62px;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#1a2d5a;font-size:13px;font-weight:700;pointer-events:none;animation:vIn .2s steps(3) both">
+        <span style="width:10px;height:10px;background:#b8322a;flex:none"></span>{{toast}}
+      </div>
+    </sc-if>
+    <div class="anim" style="background-color:#13234a;background-image:repeating-conic-gradient(rgba(255,255,255,.05) 0 25%,transparent 0 50%);background-size:4px 4px;box-shadow:inset 3px 3px 0 0 #08112a,inset -3px -3px 0 0 #2a4277;padding:16px 10px 14px;display:flex;justify-content:space-evenly;align-items:center;perspective:420px">
+      <sc-for list="{{dice}}" as="dv" hint-placeholder-count="5">
+        <button onClick="{{dv.tap}}" aria-pressed="{{dv.pressed}}" aria-label="{{dv.aria}}" style="{{dv.style}}"><sc-for list="{{dv.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for></button>
+      </sc-for>
+    </div>
+    <div style="display:flex;gap:10px;height:52px;align-items:center">
+      <sc-if value="{{hasLast}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{undo}}" class="kl" aria-label="{{undoAria}}" style="width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;color:#1a2d5a"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2h2v2h5v2h2v6h-2v2H6v-2h6V6H7v2H5V6H3V4h2z"/></svg></button>
+      </sc-if>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:center">
+        <sc-for list="{{faces}}" as="dv" hint-placeholder-count="6">
+          <button onClick="{{dv.add}}" aria-label="{{dv.aria}}" style="{{dv.style}}"><sc-for list="{{dv.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for></button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  pips(v, on, off){
+    var m = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
+    var out = []; for (var i=0;i<9;i++) out.push(m.indexOf(i) >= 0 ? on : off); return out;
+  }
+  dieStyle(d, held, known, anim){
+    var ps = Math.round(d * 0.15), pg = Math.round(d * 0.1);
+    return 'width:' + d + 'px;height:' + d + 'px;box-sizing:border-box;border:3px solid #1a2d5a;border-radius:' + Math.round(d * 0.16) + 'px;display:grid;grid-template-columns:repeat(3,' + ps + 'px);gap:' + pg + 'px;align-content:center;justify-content:center;flex:none;' +
+      (!known ? 'background:rgba(255,255,255,.08);border-style:dashed;border-color:#8a97b5;' :
+       held ? 'background:#ffe28a;box-shadow:inset 0 -4px 0 0 #e3b94b,inset 0 3px 0 0 #fff6cf,4px 8px 0 0 rgba(5,10,25,.5);transform:translateY(-5px) scale(1.06);'
+            : 'background:#fff;box-shadow:inset 0 -4px 0 0 #d5dcea,inset 0 3px 0 0 #fff,3px 4px 0 0 rgba(5,10,25,.5);') +
+      (anim ? 'animation:' + anim + ' .8s steps(10) both;' : '');
+  }
+  pipsFor(v, d){ var ps = Math.round(d * 0.15); return this.pips(v, 'background:#1a2d5a;width:' + ps + 'px;height:' + ps + 'px', 'width:' + ps + 'px;height:' + ps + 'px'); }
+  score(id, d){
+    var c = [0,0,0,0,0,0,0], sum = 0;
+    d.forEach(function(v){ c[v]++; sum += v; });
+    var mx = Math.max.apply(null, c), run = 0, longest = 0;
+    for (var i=1;i<=6;i++){ run = c[i] ? run + 1 : 0; longest = Math.max(longest, run); }
+    var face = { u1:1,u2:2,u3:3,u4:4,u5:5,u6:6 }[id];
+    if (face) return c[face] * face;
+    return { l1: mx >= 3 ? sum : 0, l2: mx >= 4 ? sum : 0, l3: (mx === 3 && c.indexOf(2) > 0) ? 25 : 0,
+      l4: longest >= 4 ? 30 : 0, l5: longest === 5 ? 40 : 0, l6: mx === 5 ? 50 : 0, l7: sum }[id];
+  }
+  blk(vals, sel, warn, onPick){
+    var self = this, rh = 24;
+    var spec = [['u1','Einser','×1','c',1,'2'],['u2','Zweier','×2','c',2,'6'],['u3','Dreier','×3','c',3,'9'],['u4','Vierer','×4','c',4,'16'],['u5','Fünfer','×5','c',5,'15'],['u6','Sechser','×6','c',6,'18'],
+      ['s1','gesamt','→','s',0,'66'],['s2','Bonus ab 63','+35','b',0,'35'],['s3','oberer Teil','→','s',0,'101'],
+      ['l1','Dreierpasch','Σ','c',0,'24'],['l2','Viererpasch','Σ','c',0,'x'],['l3','Full House','25','c',0,'25'],['l4','Kleine Straße','30','c',0,'30'],['l5','Große Straße','40','c',0,'40'],['l6','Fünferpasch','50','c',0,'x'],['l7','Chance','Σ','c',0,'21'],
+      ['s4','unterer Teil','→','s',0,'140'],['s5','oberer Teil','→','s',0,'101'],['e1','Endsumme','→','e',0,'241']];
+    function num(id){ var v = vals[id]; return (v == null || v === 'x') ? 0 : Number(v); }
+    var up = 0, lo = 0;
+    ['u1','u2','u3','u4','u5','u6'].forEach(function(i){ up += num(i); });
+    ['l1','l2','l3','l4','l5','l6','l7'].forEach(function(i){ lo += num(i); });
+    var bonus = up >= 63 ? 35 : 0;
+    var sums = { s1: up, s2: bonus, s3: up + bonus, s4: lo, s5: up + bonus, e1: up + bonus + lo };
+    var names = {};
+    var rows = spec.map(function(d){
+      var id = d[0], kind = d[3]; names[id] = d[1];
+      var cells = [0,1,2,3,4,5].map(function(gi){
+        var v = '', k = '', canPick = false, act = gi === 1;
+        if (gi === 0) { k = d[5] === 'x' ? 'x' : 'f'; v = d[5] === 'x' ? '0' : d[5]; }
+        else if (act) {
+          if (kind === 'c') { var x = vals[id]; if (x === 'x') { k = 'x'; v = '0'; } else if (x != null) { k = 'f'; v = String(x); } else canPick = true; }
+          else { k = 'f'; v = (kind === 'b' && !bonus) ? '' : String(sums[id]); }
+        }
+        var st = "font-family:'Jersey 15',sans-serif;font-size:19px;line-height:1;border-left:1px solid #1a2d5a;display:flex;align-items:center;justify-content:center;" +
+          (act && kind === 'c' ? 'background:rgba(219,227,240,.8);' : '') +
+          (k === 'x' ? 'color:#8a97b5;text-decoration:line-through;' : 'color:#1a2d5a;') +
+          (kind === 'e' && v ? 'font-size:22px;color:#b8322a;' : '') +
+          (act && sel === id ? 'background:#ffe28a;box-shadow:inset 0 0 0 2px #1a2d5a;' : '') +
+          (act && warn === id ? 'background:#f6d4cf;box-shadow:inset 0 0 0 2px #b8322a;animation:vShake .32s steps(4) 2;' : '') + (canPick ? '' : 'cursor:default;');
+        return { v: v, style: st, pick: canPick ? function(){ onPick(id); } : null };
+      });
+      return { label: d[1], hint: d[2], hasFace: d[4] > 0, cells: cells,
+        pips: d[4] ? self.pips(d[4], 'background:#1a2d5a;width:2px;height:2px', 'width:2px;height:2px') : [],
+        weight: kind === 'c' ? '500' : '700', cls: kind === 'c' ? '' : 'dith',
+        line: 'display:grid;grid-template-columns:108px 32px repeat(6,minmax(0,1fr));height:' + (kind === 'e' ? rh + 4 : rh) + 'px;' +
+          (kind === 'e' ? 'border-top:2px solid #1a2d5a;' : 'border-bottom:1px solid #1a2d5a;') + (id === 'l1' ? 'border-top:5px double #1a2d5a;' : '') };
+    });
+    var games = [1,2,3,4,5,6].map(function(g){ return { label: g + '.', style: "border-left:1px solid #1a2d5a;font-family:'Jersey 15',sans-serif;font-size:17px;display:flex;align-items:center;justify-content:center;" + (g === 2 ? 'background:#1a2d5a;color:#f3eee1;' : '') }; });
+    return { rows: rows, games: games, names: names };
+  }
+  constructor(p){ super(p); this.state = { vals: { u1: 3, u2: 6, u4: 12, l2: 'x', l4: 30 }, dice: [3,3,5,3,5], held: [true,true,false,true,false], rolls: 2, spin: 0, phys: [3,3,3,5,6], toast: null, warn: null, last: null, player: 0 }; }
+  renderVals() {
+    var self = this, s = this.state, isApp = 'echt' === 'app', D = 52;
+    var dice = isApp ? s.dice : s.phys;
+    var ready = isApp ? s.rolls > 0 : s.phys.length === 5;
+    function toast(t, warn){ clearTimeout(self._tt); self.setState({ toast: t, warn: warn || null }); self._tt = setTimeout(function(){ self.setState({ toast: null, warn: null }); }, 2200); }
+    function put(id, v, pts){ var n = Object.assign({}, s.vals); n[id] = v; clearTimeout(self._tt);
+      self.setState({ vals: n, last: id, toast: null, warn: null, rolls: 0, held: [false,false,false,false,false], dice: [0,0,0,0,0], phys: [] }); }
+    var b = this.blk(s.vals, null, s.warn, function(id){
+      if (!ready) { toast(isApp ? 'Erst würfeln' : 'Erst die 5 Würfel eintippen'); return; }
+      var pts = self.score(id, dice);
+      if (pts > 0) { put(id, pts, pts); return; }
+      if (s.warn === id) { put(id, 'x', 0); return; }
+      toast(b.names[id] + ' passt nicht · nochmal tippen = streichen', id);
+    });
+    var names = ['Anna','Ben','Mo & Lea'], n = names.length, p = s.player;
+    return {
+      pname: names[p], prev: function(){ self.setState({ player: (p + n - 1) % n }); }, next: function(){ self.setState({ player: (p + 1) % n }); },
+      games: b.games, rows: b.rows,
+      hasToast: !!s.toast, toast: s.toast || '',
+      dice: [0,1,2,3,4].map(function(i){
+        var v = dice[i] || 0, h = isApp && s.held[i], known = v > 0;
+        return { pips: known ? self.pipsFor(v, D) : [], pressed: h ? 'true' : 'false',
+          aria: !known ? (isApp ? 'Noch nicht gewürfelt' : 'Leerer Platz') : isApp ? ('Würfel ' + v + (h ? ', gehalten' : ', antippen zum Halten')) : ('Würfel ' + v + ', antippen zum Entfernen'),
+          tap: isApp ? function(){ if (!s.rolls) return; var nh = s.held.slice(); nh[i] = !nh[i]; self.setState({ held: nh }); }
+                     : (known ? function(){ var ph = s.phys.slice(); ph.splice(i, 1); self.setState({ phys: ph }); } : null),
+          style: self.dieStyle(D, h, known, isApp && known && !h && s.spin ? (s.spin % 2 ? 'vRollA' : 'vRollB') : '') };
+      }),
+      faces: [1,2,3,4,5,6].map(function(v){ return { pips: self.pipsFor(v, 36), aria: 'Würfel ' + v + ' eintragen', style: self.dieStyle(36, false, true, ''),
+        add: function(){ if (s.phys.length < 5) self.setState({ phys: s.phys.concat([v]) }); } }; }),
+      left: [0,1,2].map(function(i){ return 'width:9px;height:9px;' + (i < 3 - s.rolls ? 'background:#1a2d5a' : 'box-shadow:inset 0 0 0 2px #1a2d5a;opacity:.45'); }),
+      leftAria: 'Würfeln, noch ' + (3 - s.rolls) + ' von 3 Würfen',
+      rollOpacity: s.rolls >= 3 ? '.55' : '1',
+      roll: function(){ if (s.rolls >= 3) { toast('Keine Würfe mehr · Feld wählen'); return; }
+        var dd = s.dice.map(function(v, i){ return s.held[i] ? v : 1 + Math.floor(Math.random() * 6); }); self.setState({ dice: dd, rolls: s.rolls + 1, spin: (s.spin || 0) + 1, last: null }); },
+      hasLast: !!s.last, undoAria: s.last ? 'Rückgängig: ' + b.names[s.last] : '',
+      undo: function(){ var nv = Object.assign({}, s.vals); delete nv[s.last]; self.setState({ vals: nv, last: null }); }
+    };
+  }
+
+}
+</script>
+</body>
+</html>

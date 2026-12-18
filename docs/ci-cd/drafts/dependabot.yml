@@ -1,0 +1,116 @@
+# Entwurf für: .github/dependabot.yml
+# Phase 1: github-actions + pub (/packages/kniffex_engine) sofort aktivierbar.
+# Phase 2: Auskommentierte Blöcke für /app (pub) und /backend (npm) aktivieren,
+#          sobald die Verzeichnisse samt pubspec.yaml / package.json existieren.
+#
+# Supply-Chain-Schutz:
+#   - Aktualisiert auch SHA-gepinnte GitHub Actions automatisch.
+#   - Cooldown wartet 7 bzw. 14 Tage vor neuen Versionen (Security-Advisories
+#     umgehen den Cooldown automatisch).
+#   - Groups bündeln Minor/Patch-Updates zu max. einem PR pro Woche & Ökosystem.
+
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # 1. GitHub Actions (Phase 1 – pflegt gepinnte Commit-SHAs)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  # ---------------------------------------------------------------------------
+  # 2. Dart Engine (Phase 1)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: pub
+    directory: /packages/kniffex_engine
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:15'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      semver-patch-days: 3
+      semver-minor-days: 7
+      semver-major-days: 14
+    groups:
+      engine-minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  # ---------------------------------------------------------------------------
+  # 3. Flutter App (Phase 2 – einkommentieren, sobald app/pubspec.yaml existiert)
+  # ---------------------------------------------------------------------------
+  # - package-ecosystem: pub
+  #   directory: /app
+  #   schedule:
+  #     interval: weekly
+  #     day: monday
+  #     time: '06:30'
+  #     timezone: Europe/Berlin
+  #   open-pull-requests-limit: 5
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+  #   cooldown:
+  #     semver-patch-days: 3
+  #     semver-minor-days: 7
+  #     semver-major-days: 14
+  #   groups:
+  #     app-minor-patch:
+  #       patterns:
+  #         - '*'
+  #       update-types:
+  #         - minor
+  #         - patch
+
+  # ---------------------------------------------------------------------------
+  # 4. Cloudflare Worker Backend (Phase 2 – einkommentieren, sobald backend/ existiert)
+  # ---------------------------------------------------------------------------
+  # - package-ecosystem: npm
+  #   directory: /backend
+  #   schedule:
+  #     interval: weekly
+  #     day: monday
+  #     time: '06:45'
+  #     timezone: Europe/Berlin
+  #   open-pull-requests-limit: 5
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+  #   cooldown:
+  #     semver-patch-days: 3
+  #     semver-minor-days: 7
+  #     semver-major-days: 14
+  #   groups:
+  #     backend-minor-patch:
+  #       patterns:
+  #         - '*'
+  #       update-types:
+  #         - minor
+  #         - patch
