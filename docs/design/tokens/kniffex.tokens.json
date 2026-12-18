@@ -1,0 +1,1241 @@
+{
+  "$description": "Kniffex Design-Tokens (Modern Pixel). Quelle der Wahrheit für App (Dart-Generator) und Canvas. Rollen siehe docs/design/design-system.md.",
+  "theme": {
+    "papier": {
+      "$description": "Papier",
+      "bg": {
+        "$type": "color",
+        "$value": "#F3EEE1",
+        "$description": "Tisch (Ebene 0)"
+      },
+      "onBg": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Text direkt auf dem Tisch"
+      },
+      "mutedBg": {
+        "$type": "color",
+        "$value": "#4A5F8F",
+        "$description": "Labels auf dem Tisch"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#FBF9F3",
+        "$description": "Karte / Block (Ebene 1)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#F8F5EC",
+        "$description": "Sekundär-Knopf, Kachel"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "#DBE3F0",
+        "$description": "Aktive Spielspalte"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Haupttext auf Karten"
+      },
+      "ink2": {
+        "$type": "color",
+        "$value": "#34508C",
+        "$description": "Sekundärtext, Hinweise"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#4A5F8F",
+        "$description": "Untertitel, Punkte-Vorschau"
+      },
+      "struck": {
+        "$type": "color",
+        "$value": "#586B94",
+        "$description": "Gestrichene Felder"
+      },
+      "acc": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Primär-Akzent (CTA, aktiver Kopf)"
+      },
+      "onAcc": {
+        "$type": "color",
+        "$value": "#F3EEE1",
+        "$description": "Text auf Akzent"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B8322A",
+        "$description": "Endsumme, Fehler"
+      },
+      "dangerFill": {
+        "$type": "color",
+        "$value": "#F6D4CF",
+        "$description": "Warn-Zelle"
+      },
+      "ok": {
+        "$type": "color",
+        "$value": "#266E45",
+        "$description": "Bonus erreicht, verbunden"
+      },
+      "okFill": {
+        "$type": "color",
+        "$value": "#D7EFE0",
+        "$description": "Erfolgs-Flash"
+      },
+      "held": {
+        "$type": "color",
+        "$value": "#FFE28A",
+        "$description": "Gehaltener Würfel, Gold-CTA"
+      },
+      "onHeld": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Text auf Gold"
+      },
+      "dither": {
+        "$type": "color",
+        "$value": "rgba(26,45,90,.16)",
+        "$description": "4-px-Dither"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Kerbe-Kontur, Linien"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#0F1C3D",
+        "$description": "Harte Extrusion"
+      },
+      "tray": {
+        "$type": "color",
+        "$value": "#13234A",
+        "$description": "Würfelmulde"
+      },
+      "trayInk": {
+        "$type": "color",
+        "$value": "#F3EEE1",
+        "$description": "Text auf dem Würfelbrett"
+      },
+      "trayMuted": {
+        "$type": "color",
+        "$value": "#B9C4DD",
+        "$description": "Leere Würfel-Slots"
+      },
+      "dock": {
+        "$type": "color",
+        "$value": "#1A2D5A",
+        "$description": "Würfelbrett"
+      },
+      "dockBorder": {
+        "$type": "color",
+        "$value": "#0F1C3D",
+        "$description": "Würfelbrett-Kontur"
+      },
+      "dockShadow": {
+        "$type": "color",
+        "$value": "#08112A",
+        "$description": "Würfelbrett-Extrusion"
+      },
+      "defaultDiceSkin": {
+        "$type": "string",
+        "$value": "elfenbein"
+      }
+    },
+    "filz": {
+      "$description": "Filz-Grün",
+      "bg": {
+        "$type": "color",
+        "$value": "#102921",
+        "$description": "Tisch (Ebene 0)"
+      },
+      "onBg": {
+        "$type": "color",
+        "$value": "#F4EFE2",
+        "$description": "Text direkt auf dem Tisch"
+      },
+      "mutedBg": {
+        "$type": "color",
+        "$value": "#96B8A8",
+        "$description": "Labels auf dem Tisch"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#18382E",
+        "$description": "Karte / Block (Ebene 1)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#20473A",
+        "$description": "Sekundär-Knopf, Kachel"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "#285747",
+        "$description": "Aktive Spielspalte"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#F4EFE2",
+        "$description": "Haupttext auf Karten"
+      },
+      "ink2": {
+        "$type": "color",
+        "$value": "#CBE0D4",
+        "$description": "Sekundärtext, Hinweise"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#96B8A8",
+        "$description": "Untertitel, Punkte-Vorschau"
+      },
+      "struck": {
+        "$type": "color",
+        "$value": "#7EA392",
+        "$description": "Gestrichene Felder"
+      },
+      "acc": {
+        "$type": "color",
+        "$value": "#F2C957",
+        "$description": "Primär-Akzent (CTA, aktiver Kopf)"
+      },
+      "onAcc": {
+        "$type": "color",
+        "$value": "#102921",
+        "$description": "Text auf Akzent"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#FF948A",
+        "$description": "Endsumme, Fehler"
+      },
+      "dangerFill": {
+        "$type": "color",
+        "$value": "#4A2322",
+        "$description": "Warn-Zelle"
+      },
+      "ok": {
+        "$type": "color",
+        "$value": "#63E29B",
+        "$description": "Bonus erreicht, verbunden"
+      },
+      "okFill": {
+        "$type": "color",
+        "$value": "#1C4F38",
+        "$description": "Erfolgs-Flash"
+      },
+      "held": {
+        "$type": "color",
+        "$value": "#F2C957",
+        "$description": "Gehaltener Würfel, Gold-CTA"
+      },
+      "onHeld": {
+        "$type": "color",
+        "$value": "#102921",
+        "$description": "Text auf Gold"
+      },
+      "dither": {
+        "$type": "color",
+        "$value": "rgba(244,239,226,.11)",
+        "$description": "4-px-Dither"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#091A14",
+        "$description": "Kerbe-Kontur, Linien"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#071410",
+        "$description": "Harte Extrusion"
+      },
+      "tray": {
+        "$type": "color",
+        "$value": "#0B1D17",
+        "$description": "Würfelmulde"
+      },
+      "trayInk": {
+        "$type": "color",
+        "$value": "#F4EFE2",
+        "$description": "Text auf dem Würfelbrett"
+      },
+      "trayMuted": {
+        "$type": "color",
+        "$value": "#96B8A8",
+        "$description": "Leere Würfel-Slots"
+      },
+      "dock": {
+        "$type": "color",
+        "$value": "#0D221B",
+        "$description": "Würfelbrett"
+      },
+      "dockBorder": {
+        "$type": "color",
+        "$value": "#091A14",
+        "$description": "Würfelbrett-Kontur"
+      },
+      "dockShadow": {
+        "$type": "color",
+        "$value": "#040C09",
+        "$description": "Würfelbrett-Extrusion"
+      },
+      "defaultDiceSkin": {
+        "$type": "string",
+        "$value": "messing"
+      }
+    },
+    "neon": {
+      "$description": "Nacht-Neon",
+      "bg": {
+        "$type": "color",
+        "$value": "#0F1326",
+        "$description": "Tisch (Ebene 0)"
+      },
+      "onBg": {
+        "$type": "color",
+        "$value": "#F0F4FF",
+        "$description": "Text direkt auf dem Tisch"
+      },
+      "mutedBg": {
+        "$type": "color",
+        "$value": "#93A4D6",
+        "$description": "Labels auf dem Tisch"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#181E3B",
+        "$description": "Karte / Block (Ebene 1)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#222A4F",
+        "$description": "Sekundär-Knopf, Kachel"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "#2A3666",
+        "$description": "Aktive Spielspalte"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#F0F4FF",
+        "$description": "Haupttext auf Karten"
+      },
+      "ink2": {
+        "$type": "color",
+        "$value": "#B9C8F5",
+        "$description": "Sekundärtext, Hinweise"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#93A4D6",
+        "$description": "Untertitel, Punkte-Vorschau"
+      },
+      "struck": {
+        "$type": "color",
+        "$value": "#7E8FC4",
+        "$description": "Gestrichene Felder"
+      },
+      "acc": {
+        "$type": "color",
+        "$value": "#3CE8D5",
+        "$description": "Primär-Akzent (CTA, aktiver Kopf)"
+      },
+      "onAcc": {
+        "$type": "color",
+        "$value": "#0D1324",
+        "$description": "Text auf Akzent"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#FF829E",
+        "$description": "Endsumme, Fehler"
+      },
+      "dangerFill": {
+        "$type": "color",
+        "$value": "#471D34",
+        "$description": "Warn-Zelle"
+      },
+      "ok": {
+        "$type": "color",
+        "$value": "#6FF28B",
+        "$description": "Bonus erreicht, verbunden"
+      },
+      "okFill": {
+        "$type": "color",
+        "$value": "#183D32",
+        "$description": "Erfolgs-Flash"
+      },
+      "held": {
+        "$type": "color",
+        "$value": "#FFD75E",
+        "$description": "Gehaltener Würfel, Gold-CTA"
+      },
+      "onHeld": {
+        "$type": "color",
+        "$value": "#13182E",
+        "$description": "Text auf Gold"
+      },
+      "dither": {
+        "$type": "color",
+        "$value": "rgba(60,232,213,.12)",
+        "$description": "4-px-Dither"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#4A5C99",
+        "$description": "Kerbe-Kontur, Linien"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#060814",
+        "$description": "Harte Extrusion"
+      },
+      "tray": {
+        "$type": "color",
+        "$value": "#0B0F21",
+        "$description": "Würfelmulde"
+      },
+      "trayInk": {
+        "$type": "color",
+        "$value": "#F0F4FF",
+        "$description": "Text auf dem Würfelbrett"
+      },
+      "trayMuted": {
+        "$type": "color",
+        "$value": "#93A4D6",
+        "$description": "Leere Würfel-Slots"
+      },
+      "dock": {
+        "$type": "color",
+        "$value": "#121733",
+        "$description": "Würfelbrett"
+      },
+      "dockBorder": {
+        "$type": "color",
+        "$value": "#4A5C99",
+        "$description": "Würfelbrett-Kontur"
+      },
+      "dockShadow": {
+        "$type": "color",
+        "$value": "#060814",
+        "$description": "Würfelbrett-Extrusion"
+      },
+      "defaultDiceSkin": {
+        "$type": "string",
+        "$value": "phosphor"
+      }
+    },
+    "holz": {
+      "$description": "Wirtshaus-Holz",
+      "bg": {
+        "$type": "color",
+        "$value": "#322015",
+        "$description": "Tisch (Ebene 0)"
+      },
+      "onBg": {
+        "$type": "color",
+        "$value": "#F6EFE0",
+        "$description": "Text direkt auf dem Tisch"
+      },
+      "mutedBg": {
+        "$type": "color",
+        "$value": "#D8C3A8",
+        "$description": "Labels auf dem Tisch"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#F6EFE0",
+        "$description": "Karte / Block (Ebene 1)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#EDE3CE",
+        "$description": "Sekundär-Knopf, Kachel"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "#E5D7BC",
+        "$description": "Aktive Spielspalte"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#26170E",
+        "$description": "Haupttext auf Karten"
+      },
+      "ink2": {
+        "$type": "color",
+        "$value": "#543521",
+        "$description": "Sekundärtext, Hinweise"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#6B4C35",
+        "$description": "Untertitel, Punkte-Vorschau"
+      },
+      "struck": {
+        "$type": "color",
+        "$value": "#7A5E47",
+        "$description": "Gestrichene Felder"
+      },
+      "acc": {
+        "$type": "color",
+        "$value": "#26170E",
+        "$description": "Primär-Akzent (CTA, aktiver Kopf)"
+      },
+      "onAcc": {
+        "$type": "color",
+        "$value": "#F6EFE0",
+        "$description": "Text auf Akzent"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#AD2B22",
+        "$description": "Endsumme, Fehler"
+      },
+      "dangerFill": {
+        "$type": "color",
+        "$value": "#F4D3C8",
+        "$description": "Warn-Zelle"
+      },
+      "ok": {
+        "$type": "color",
+        "$value": "#25693F",
+        "$description": "Bonus erreicht, verbunden"
+      },
+      "okFill": {
+        "$type": "color",
+        "$value": "#D7EBD8",
+        "$description": "Erfolgs-Flash"
+      },
+      "held": {
+        "$type": "color",
+        "$value": "#F2C552",
+        "$description": "Gehaltener Würfel, Gold-CTA"
+      },
+      "onHeld": {
+        "$type": "color",
+        "$value": "#26170E",
+        "$description": "Text auf Gold"
+      },
+      "dither": {
+        "$type": "color",
+        "$value": "rgba(38,23,14,.14)",
+        "$description": "4-px-Dither"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#26170E",
+        "$description": "Kerbe-Kontur, Linien"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#170D07",
+        "$description": "Harte Extrusion"
+      },
+      "tray": {
+        "$type": "color",
+        "$value": "#21140C",
+        "$description": "Würfelmulde"
+      },
+      "trayInk": {
+        "$type": "color",
+        "$value": "#F6EFE0",
+        "$description": "Text auf dem Würfelbrett"
+      },
+      "trayMuted": {
+        "$type": "color",
+        "$value": "#CEB99E",
+        "$description": "Leere Würfel-Slots"
+      },
+      "dock": {
+        "$type": "color",
+        "$value": "#26170E",
+        "$description": "Würfelbrett"
+      },
+      "dockBorder": {
+        "$type": "color",
+        "$value": "#170D07",
+        "$description": "Würfelbrett-Kontur"
+      },
+      "dockShadow": {
+        "$type": "color",
+        "$value": "#0C0603",
+        "$description": "Würfelbrett-Extrusion"
+      },
+      "defaultDiceSkin": {
+        "$type": "string",
+        "$value": "eiche"
+      }
+    },
+    "schiefer": {
+      "$description": "Schiefer-Kontrast",
+      "bg": {
+        "$type": "color",
+        "$value": "#0D1017",
+        "$description": "Tisch (Ebene 0)"
+      },
+      "onBg": {
+        "$type": "color",
+        "$value": "#F8FAFC",
+        "$description": "Text direkt auf dem Tisch"
+      },
+      "mutedBg": {
+        "$type": "color",
+        "$value": "#9EB0C9",
+        "$description": "Labels auf dem Tisch"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#171C26",
+        "$description": "Karte / Block (Ebene 1)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#212836",
+        "$description": "Sekundär-Knopf, Kachel"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "#2A3447",
+        "$description": "Aktive Spielspalte"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#F8FAFC",
+        "$description": "Haupttext auf Karten"
+      },
+      "ink2": {
+        "$type": "color",
+        "$value": "#D1DCEB",
+        "$description": "Sekundärtext, Hinweise"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#9EB0C9",
+        "$description": "Untertitel, Punkte-Vorschau"
+      },
+      "struck": {
+        "$type": "color",
+        "$value": "#8EA1BD",
+        "$description": "Gestrichene Felder"
+      },
+      "acc": {
+        "$type": "color",
+        "$value": "#FFD95A",
+        "$description": "Primär-Akzent (CTA, aktiver Kopf)"
+      },
+      "onAcc": {
+        "$type": "color",
+        "$value": "#0D1017",
+        "$description": "Text auf Akzent"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#FF7A7A",
+        "$description": "Endsumme, Fehler"
+      },
+      "dangerFill": {
+        "$type": "color",
+        "$value": "#4A2024",
+        "$description": "Warn-Zelle"
+      },
+      "ok": {
+        "$type": "color",
+        "$value": "#5CE68A",
+        "$description": "Bonus erreicht, verbunden"
+      },
+      "okFill": {
+        "$type": "color",
+        "$value": "#16422A",
+        "$description": "Erfolgs-Flash"
+      },
+      "held": {
+        "$type": "color",
+        "$value": "#FFD95A",
+        "$description": "Gehaltener Würfel, Gold-CTA"
+      },
+      "onHeld": {
+        "$type": "color",
+        "$value": "#0D1017",
+        "$description": "Text auf Gold"
+      },
+      "dither": {
+        "$type": "color",
+        "$value": "rgba(248,250,252,.12)",
+        "$description": "4-px-Dither"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#586985",
+        "$description": "Kerbe-Kontur, Linien"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#030508",
+        "$description": "Harte Extrusion"
+      },
+      "tray": {
+        "$type": "color",
+        "$value": "#090C12",
+        "$description": "Würfelmulde"
+      },
+      "trayInk": {
+        "$type": "color",
+        "$value": "#F8FAFC",
+        "$description": "Text auf dem Würfelbrett"
+      },
+      "trayMuted": {
+        "$type": "color",
+        "$value": "#9EB0C9",
+        "$description": "Leere Würfel-Slots"
+      },
+      "dock": {
+        "$type": "color",
+        "$value": "#11151E",
+        "$description": "Würfelbrett"
+      },
+      "dockBorder": {
+        "$type": "color",
+        "$value": "#586985",
+        "$description": "Würfelbrett-Kontur"
+      },
+      "dockShadow": {
+        "$type": "color",
+        "$value": "#030508",
+        "$description": "Würfelbrett-Extrusion"
+      },
+      "defaultDiceSkin": {
+        "$type": "string",
+        "$value": "elfenbein"
+      }
+    }
+  },
+  "dice": {
+    "elfenbein": {
+      "$description": "Elfenbein",
+      "face": {
+        "$type": "color",
+        "$value": "#FBF6E9"
+      },
+      "edge": {
+        "$type": "color",
+        "$value": "#1A2D5A"
+      },
+      "hi": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "lo": {
+        "$type": "color",
+        "$value": "#D6CEB8"
+      },
+      "pip": {
+        "$type": "color",
+        "$value": "#1A2D5A"
+      },
+      "hFace": {
+        "$type": "color",
+        "$value": "#FFE28A"
+      },
+      "hHi": {
+        "$type": "color",
+        "$value": "#FFF6CF"
+      },
+      "hLo": {
+        "$type": "color",
+        "$value": "#D9AE3B"
+      },
+      "hPip": {
+        "$type": "color",
+        "$value": "#1A2D5A"
+      },
+      "hEdge": {
+        "$type": "color",
+        "$value": "#1A2D5A"
+      }
+    },
+    "messing": {
+      "$description": "Messing",
+      "face": {
+        "$type": "color",
+        "$value": "#232B38"
+      },
+      "edge": {
+        "$type": "color",
+        "$value": "#0B0F17"
+      },
+      "hi": {
+        "$type": "color",
+        "$value": "#3E4C61"
+      },
+      "lo": {
+        "$type": "color",
+        "$value": "#141922"
+      },
+      "pip": {
+        "$type": "color",
+        "$value": "#F2C957"
+      },
+      "hFace": {
+        "$type": "color",
+        "$value": "#F2C957"
+      },
+      "hHi": {
+        "$type": "color",
+        "$value": "#FFF0B3"
+      },
+      "hLo": {
+        "$type": "color",
+        "$value": "#C49623"
+      },
+      "hPip": {
+        "$type": "color",
+        "$value": "#141922"
+      },
+      "hEdge": {
+        "$type": "color",
+        "$value": "#0B0F17"
+      }
+    },
+    "phosphor": {
+      "$description": "Phosphor",
+      "face": {
+        "$type": "color",
+        "$value": "#162C42"
+      },
+      "edge": {
+        "$type": "color",
+        "$value": "#3CE8D5"
+      },
+      "hi": {
+        "$type": "color",
+        "$value": "#2B5478"
+      },
+      "lo": {
+        "$type": "color",
+        "$value": "#0C1826"
+      },
+      "pip": {
+        "$type": "color",
+        "$value": "#3CE8D5"
+      },
+      "hFace": {
+        "$type": "color",
+        "$value": "#FFD75E"
+      },
+      "hHi": {
+        "$type": "color",
+        "$value": "#FFF3C2"
+      },
+      "hLo": {
+        "$type": "color",
+        "$value": "#C9A12E"
+      },
+      "hPip": {
+        "$type": "color",
+        "$value": "#13182E"
+      },
+      "hEdge": {
+        "$type": "color",
+        "$value": "#FFF3C2"
+      }
+    },
+    "eiche": {
+      "$description": "Eiche",
+      "face": {
+        "$type": "color",
+        "$value": "#D4A36A"
+      },
+      "edge": {
+        "$type": "color",
+        "$value": "#26170E"
+      },
+      "hi": {
+        "$type": "color",
+        "$value": "#ECC48E"
+      },
+      "lo": {
+        "$type": "color",
+        "$value": "#A6753E"
+      },
+      "pip": {
+        "$type": "color",
+        "$value": "#26170E"
+      },
+      "hFace": {
+        "$type": "color",
+        "$value": "#F2C552"
+      },
+      "hHi": {
+        "$type": "color",
+        "$value": "#FFF0B3"
+      },
+      "hLo": {
+        "$type": "color",
+        "$value": "#B98A1E"
+      },
+      "hPip": {
+        "$type": "color",
+        "$value": "#26170E"
+      },
+      "hEdge": {
+        "$type": "color",
+        "$value": "#26170E"
+      }
+    }
+  },
+  "player": {
+    "p1": {
+      "light": {
+        "$type": "color",
+        "$value": "#2D5599"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#6EA4FF"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "raute"
+      }
+    },
+    "p2": {
+      "light": {
+        "$type": "color",
+        "$value": "#B8322A"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#FF7A70"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "dreieck"
+      }
+    },
+    "p3": {
+      "light": {
+        "$type": "color",
+        "$value": "#266E45"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#63E29B"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "kreuz"
+      }
+    },
+    "p4": {
+      "light": {
+        "$type": "color",
+        "$value": "#B86B11"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#FFB84D"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "stern"
+      }
+    },
+    "p5": {
+      "light": {
+        "$type": "color",
+        "$value": "#6E3F99"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#C292FF"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "ring"
+      }
+    },
+    "p6": {
+      "light": {
+        "$type": "color",
+        "$value": "#1F757D"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": "#52E0EB"
+      },
+      "emblem": {
+        "$type": "string",
+        "$value": "sanduhr"
+      }
+    }
+  },
+  "space": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": "48px"
+    }
+  },
+  "pixel": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "3px"
+    },
+    "chamfer": {
+      "$type": "dimension",
+      "$value": "3px"
+    },
+    "borderThin": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "border": {
+      "$type": "dimension",
+      "$value": "3px"
+    }
+  },
+  "elevation": {
+    "$description": "Harte Extrusion nach unten (kein Blur)",
+    "flat": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "pressed": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "5px"
+    },
+    "highlight": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": "7px"
+    },
+    "lifted": {
+      "$type": "dimension",
+      "$value": "10px"
+    }
+  },
+  "radius": {
+    "$description": "Nur Würfel/Badges runden; Karten sind gekerbt",
+    "die": {
+      "$type": "number",
+      "$value": 0.16
+    },
+    "badge": {
+      "$type": "dimension",
+      "$value": "2px"
+    }
+  },
+  "font": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": "Jersey 25"
+    },
+    "numeric": {
+      "$type": "fontFamily",
+      "$value": "Jersey 15"
+    },
+    "ui": {
+      "$type": "fontFamily",
+      "$value": "Inter"
+    }
+  },
+  "type": {
+    "logo": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "76px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "3px"
+      }
+    },
+    "banner": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "56px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "1px"
+      }
+    },
+    "screenTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeric}",
+        "fontSize": "34px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "0px"
+      }
+    },
+    "cta": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeric}",
+        "fontSize": "30px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "2px"
+      }
+    },
+    "scoreTotal": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeric}",
+        "fontSize": "24px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "0px"
+      }
+    },
+    "scoreCell": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeric}",
+        "fontSize": "20px",
+        "fontWeight": 400,
+        "lineHeight": 1.0,
+        "letterSpacing": "0px"
+      }
+    },
+    "cardTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeric}",
+        "fontSize": "24px",
+        "fontWeight": 400,
+        "lineHeight": 1.05,
+        "letterSpacing": "0px"
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "14px",
+        "fontWeight": 500,
+        "lineHeight": 1.35,
+        "letterSpacing": "0px"
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "13px",
+        "fontWeight": 500,
+        "lineHeight": 1.2,
+        "letterSpacing": "0px"
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "11px",
+        "fontWeight": 700,
+        "lineHeight": 1.1,
+        "letterSpacing": "0.6px"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "tap": {
+        "$type": "duration",
+        "$value": "80ms"
+      },
+      "select": {
+        "$type": "duration",
+        "$value": "140ms"
+      },
+      "enter": {
+        "$type": "duration",
+        "$value": "240ms"
+      },
+      "roll": {
+        "$type": "duration",
+        "$value": "650ms"
+      },
+      "celebrate": {
+        "$type": "duration",
+        "$value": "1100ms"
+      }
+    },
+    "steps": {
+      "tap": {
+        "$type": "number",
+        "$value": 2
+      },
+      "select": {
+        "$type": "number",
+        "$value": 4
+      },
+      "enter": {
+        "$type": "number",
+        "$value": 4
+      },
+      "roll": {
+        "$type": "number",
+        "$value": 10
+      },
+      "celebrate": {
+        "$type": "number",
+        "$value": 10
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "35ms"
+    }
+  },
+  "touch": {
+    "min": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "cta": {
+      "$type": "dimension",
+      "$value": "56px"
+    }
+  }
+}

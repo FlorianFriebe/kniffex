@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spielen · Papier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Jersey+25&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0} a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tisch{background-color:var(--bg);background-image:var(--tex);background-size:var(--texSize)}
+.dith{background-image:repeating-conic-gradient(var(--dither) 0 25%,transparent 0 50%);background-size:4px 4px}
+.k{background:var(--surface);box-shadow:0 -3px 0 0 var(--border),0 3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),0 7px 0 0 var(--shadow),inset 3px 3px 0 0 rgba(255,255,255,.10),inset -3px -3px 0 0 rgba(0,0,0,.08)}
+.kl{background:var(--surfaceAlt);color:var(--ink);box-shadow:0 -3px 0 0 var(--border),0 3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),0 5px 0 0 var(--shadow),inset 2px 2px 0 0 rgba(255,255,255,.18);transition:transform 80ms steps(2),box-shadow 80ms steps(2)}
+.kl:active{transform:translateY(3px);box-shadow:0 -3px 0 0 var(--border),0 3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),0 2px 0 0 var(--shadow)}
+.ky{background:var(--held);color:var(--onHeld);box-shadow:0 -3px 0 0 var(--border),0 3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),0 6px 0 0 var(--shadow),inset 3px 3px 0 0 rgba(255,255,255,.5),inset -3px -3px 0 0 rgba(120,80,0,.3);transition:transform 80ms steps(2),box-shadow 80ms steps(2)}
+.ky:active{transform:translateY(3px);box-shadow:0 -3px 0 0 var(--border),0 3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),0 3px 0 0 var(--shadow),inset 3px 3px 0 0 rgba(255,255,255,.5)}
+.dock{background:var(--dock);color:var(--trayInk);box-shadow:0 -3px 0 0 var(--dockBorder),0 3px 0 0 var(--dockBorder),-3px 0 0 0 var(--dockBorder),3px 0 0 0 var(--dockBorder),0 7px 0 0 var(--dockShadow),inset 3px 3px 0 0 rgba(255,255,255,.08)}
+.badge{box-shadow:0 -2px 0 0 var(--border),0 2px 0 0 var(--border),-2px 0 0 0 var(--border),2px 0 0 0 var(--border),0 3px 0 0 var(--shadow)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--mutedBg)}
+.jx{font-family:'Jersey 15',sans-serif;font-weight:400;line-height:1}
+@keyframes rollA{0%{transform:none}22%{transform:translateY(-8px) scale(1.28) rotateX(160deg) rotateZ(-25deg)}52%{transform:translateY(-4px) scale(1.3) rotateX(300deg) rotateY(200deg) rotateZ(18deg)}80%{transform:scale(.92) rotateX(360deg) rotateY(360deg)}90%{transform:scale(1.04)}100%{transform:none}}
+@keyframes rollB{0%{transform:none}22%{transform:translateY(-8px) scale(1.28) rotateY(-160deg) rotateZ(25deg)}52%{transform:translateY(-4px) scale(1.3) rotateY(-300deg) rotateX(-200deg) rotateZ(-18deg)}80%{transform:scale(.92) rotateY(-360deg) rotateX(-360deg)}90%{transform:scale(1.04)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes jolt{0%,100%{transform:translateY(0)}20%{transform:translateY(-3px)}45%{transform:translateY(2px)}70%{transform:translateY(-1px)}}
+@keyframes pop{0%{transform:translateY(6px);opacity:0}20%{transform:translateY(0);opacity:1}80%{transform:translateY(-22px);opacity:1}100%{transform:translateY(-28px);opacity:0}}
+@keyframes stamp{0%{transform:scale(1.5)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes fall{0%{transform:translate(0,-20px) rotate(0)}100%{transform:translate(var(--dx),420px) rotate(360deg)}}
+@keyframes inA{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.anim,.anim *{animation:none!important;transition:none!important}}
+
+.tab{transition:transform 80ms steps(2)}
+.tab:active{transform:translateY(2px)}
+.num{font-family:'Jersey 15',sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="tisch anim" style="{{themeVars}};width:390px;height:844px;box-sizing:border-box;font-family:'Inter',sans-serif;color:var(--onBg);display:flex;flex-direction:column;padding:48px 16px 20px;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:12px;height:44px;padding:0 3px">
+    <button class="kl" aria-label="Menü" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z"/></svg></button>
+    <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="lbl">SPIELEABEND · SPIEL 2 VON 6</span><span class="jx" style="font-size:24px">Freitagsrunde</span></div>
+    <button class="kl" aria-label="Alle Spieler vergleichen" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2h14v12H1zm2 2v2h3V4zm5 0v2h5V4zM3 8v4h3V8zm5 0v4h5V8z"/></svg></button>
+  </div>
+  <div role="tablist" aria-label="Spieler" style="display:flex;gap:8px;align-items:flex-end;margin:22px 6px 0;position:relative;z-index:2">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="tab" class="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="{{t.style}}">
+        <span style="display:flex;align-items:center;gap:7px;min-width:0"><span style="{{t.emStyle}}"><span style="{{t.emInner}}"></span></span><span class="jx" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{t.name}}</span></span>
+        <span class="num" style="font-size:15px;opacity:.85">{{t.score}} Pkt.</span>
+      </button>
+    </sc-for>
+  </div>
+  <div class="k" style="margin:0 3px;padding:8px 0 6px;color:var(--ink);position:relative;z-index:1">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="14">
+      <div style="{{r.row}}">
+        <sc-if value="{{r.face}}" hint-placeholder-val="{{ false }}">
+          <span style="width:15px;height:15px;border:1.5px solid var(--dEdge);border-radius:3px;background:var(--dFace);display:grid;grid-template-columns:repeat(3,2px);gap:1px;padding:2px;box-sizing:border-box;flex:none"><sc-for list="{{r.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for></span>
+        </sc-if>
+        <span style="font-size:13px;font-weight:500">{{r.label}}</span>
+        <sc-if value="{{r.isBonus}}" hint-placeholder-val="{{ false }}">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:60px;height:6px;box-shadow:0 0 0 1px var(--border);background:var(--surface)"><span style="{{r.meter}}"></span></span><span style="font-size:11px;font-weight:700;color:var(--muted)">{{r.meterTxt}}</span></span>
+        </sc-if>
+        <span style="{{r.cell}}">{{r.txt}}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:6px 12px 0;padding-top:8px;border-top:3px double var(--border)">
+      <span class="lbl" style="color:var(--muted)">ENDSUMME</span><span class="jx" style="font-size:34px;color:var(--danger)">{{grand}}</span>
+    </div>
+  </div>
+  <div class="dock" style="margin:auto 3px 7px;padding:12px;display:flex;flex-direction:column;gap:12px">
+    <div style="background-color:var(--tray);background-image:repeating-conic-gradient(rgba(255,255,255,.04) 0 25%,transparent 0 50%);background-size:4px 4px;box-shadow:inset 3px 3px 0 0 rgba(0,0,0,.45),inset -2px -2px 0 0 rgba(255,255,255,.08);padding:16px 10px 14px;display:flex;justify-content:space-evenly;align-items:center;perspective:420px">
+      <sc-for list="{{dice}}" as="dv" hint-placeholder-count="5"><button onClick="{{dv.tap}}" aria-pressed="{{dv.pressed}}" aria-label="{{dv.aria}}" style="{{dv.style}}"><sc-for list="{{dv.pips}}" as="d" hint-placeholder-count="9"><span style="{{d}}"></span></sc-for></button></sc-for>
+    </div>
+    <button onClick="{{roll}}" class="ky" style="height:54px;display:flex;align-items:center;justify-content:center;gap:14px;opacity:{{rollOpacity}}">
+      <span class="jx" style="font-size:30px;letter-spacing:2px">WÜRFELN</span><span style="display:flex;gap:4px"><sc-for list="{{left}}" as="l" hint-placeholder-count="3"><span style="{{l}}"></span></sc-for></span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["papier", "filz", "neon", "holz", "schiefer"], "default": "papier", "section": "Look"}, "skin": {"editor": "enum", "options": ["auto", "elfenbein", "messing", "phosphor", "eiche"], "default": "auto", "section": "Look"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  T(){ return {"papier": {"name": "Papier", "bg": "#F3EEE1", "onBg": "#1A2D5A", "mutedBg": "#4A5F8F", "surface": "#FBF9F3", "surfaceAlt": "#F8F5EC", "active": "#DBE3F0", "ink": "#1A2D5A", "ink2": "#34508C", "muted": "#4A5F8F", "struck": "#586B94", "acc": "#1A2D5A", "onAcc": "#F3EEE1", "danger": "#B8322A", "dangerFill": "#F6D4CF", "ok": "#266E45", "okFill": "#D7EFE0", "held": "#FFE28A", "onHeld": "#1A2D5A", "dither": "rgba(26,45,90,.16)", "border": "#1A2D5A", "shadow": "#0F1C3D", "tray": "#13234A", "trayInk": "#F3EEE1", "trayMuted": "#B9C4DD", "dock": "#1A2D5A", "dockBorder": "#0F1C3D", "dockShadow": "#08112A", "tex": "radial-gradient(rgba(26,45,90,.07) 1px,transparent 1.3px),radial-gradient(rgba(130,100,50,.06) 1px,transparent 1.3px)", "texSize": "5px 5px,7px 7px", "skin": "elfenbein"}, "filz": {"name": "Filz-Grün", "bg": "#102921", "onBg": "#F4EFE2", "mutedBg": "#96B8A8", "surface": "#18382E", "surfaceAlt": "#20473A", "active": "#285747", "ink": "#F4EFE2", "ink2": "#CBE0D4", "muted": "#96B8A8", "struck": "#7EA392", "acc": "#F2C957", "onAcc": "#102921", "danger": "#FF948A", "dangerFill": "#4A2322", "ok": "#63E29B", "okFill": "#1C4F38", "held": "#F2C957", "onHeld": "#102921", "dither": "rgba(244,239,226,.11)", "border": "#091A14", "shadow": "#071410", "tray": "#0B1D17", "trayInk": "#F4EFE2", "trayMuted": "#96B8A8", "dock": "#0D221B", "dockBorder": "#091A14", "dockShadow": "#040C09", "tex": "radial-gradient(ellipse at 30% 20%,rgba(40,87,71,.55),transparent 60%),repeating-conic-gradient(rgba(255,255,255,.025) 0 25%,transparent 0 50%)", "texSize": "100% 100%,4px 4px", "skin": "messing"}, "neon": {"name": "Nacht-Neon", "bg": "#0F1326", "onBg": "#F0F4FF", "mutedBg": "#93A4D6", "surface": "#181E3B", "surfaceAlt": "#222A4F", "active": "#2A3666", "ink": "#F0F4FF", "ink2": "#B9C8F5", "muted": "#93A4D6", "struck": "#7E8FC4", "acc": "#3CE8D5", "onAcc": "#0D1324", "danger": "#FF829E", "dangerFill": "#471D34", "ok": "#6FF28B", "okFill": "#183D32", "held": "#FFD75E", "onHeld": "#13182E", "dither": "rgba(60,232,213,.12)", "border": "#4A5C99", "shadow": "#060814", "tray": "#0B0F21", "trayInk": "#F0F4FF", "trayMuted": "#93A4D6", "dock": "#121733", "dockBorder": "#4A5C99", "dockShadow": "#060814", "tex": "repeating-linear-gradient(0deg,rgba(60,232,213,.05) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 70% 0%,rgba(60,232,213,.18),transparent 55%)", "texSize": "100% 4px,100% 100%", "skin": "phosphor"}, "holz": {"name": "Wirtshaus-Holz", "bg": "#322015", "onBg": "#F6EFE0", "mutedBg": "#D8C3A8", "surface": "#F6EFE0", "surfaceAlt": "#EDE3CE", "active": "#E5D7BC", "ink": "#26170E", "ink2": "#543521", "muted": "#6B4C35", "struck": "#7A5E47", "acc": "#26170E", "onAcc": "#F6EFE0", "danger": "#AD2B22", "dangerFill": "#F4D3C8", "ok": "#25693F", "okFill": "#D7EBD8", "held": "#F2C552", "onHeld": "#26170E", "dither": "rgba(38,23,14,.14)", "border": "#26170E", "shadow": "#170D07", "tray": "#21140C", "trayInk": "#F6EFE0", "trayMuted": "#CEB99E", "dock": "#26170E", "dockBorder": "#170D07", "dockShadow": "#0C0603", "tex": "repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 9px,rgba(255,220,170,.05) 9px 11px,transparent 11px 23px)", "texSize": "100% 100%", "skin": "eiche"}, "schiefer": {"name": "Schiefer-Kontrast", "bg": "#0D1017", "onBg": "#F8FAFC", "mutedBg": "#9EB0C9", "surface": "#171C26", "surfaceAlt": "#212836", "active": "#2A3447", "ink": "#F8FAFC", "ink2": "#D1DCEB", "muted": "#9EB0C9", "struck": "#8EA1BD", "acc": "#FFD95A", "onAcc": "#0D1017", "danger": "#FF7A7A", "dangerFill": "#4A2024", "ok": "#5CE68A", "okFill": "#16422A", "held": "#FFD95A", "onHeld": "#0D1017", "dither": "rgba(248,250,252,.12)", "border": "#586985", "shadow": "#030508", "tray": "#090C12", "trayInk": "#F8FAFC", "trayMuted": "#9EB0C9", "dock": "#11151E", "dockBorder": "#586985", "dockShadow": "#030508", "tex": "radial-gradient(rgba(248,250,252,.05) 1px,transparent 1.2px)", "texSize": "4px 4px", "skin": "elfenbein"}}; }
+  S(){ return {"elfenbein": {"name": "Elfenbein", "face": "#FBF6E9", "edge": "#1A2D5A", "hi": "#FFFFFF", "lo": "#D6CEB8", "pip": "#1A2D5A", "hFace": "#FFE28A", "hHi": "#FFF6CF", "hLo": "#D9AE3B", "hPip": "#1A2D5A", "hEdge": "#1A2D5A"}, "messing": {"name": "Messing", "face": "#232B38", "edge": "#0B0F17", "hi": "#3E4C61", "lo": "#141922", "pip": "#F2C957", "hFace": "#F2C957", "hHi": "#FFF0B3", "hLo": "#C49623", "hPip": "#141922", "hEdge": "#0B0F17"}, "phosphor": {"name": "Phosphor", "face": "#162C42", "edge": "#3CE8D5", "hi": "#2B5478", "lo": "#0C1826", "pip": "#3CE8D5", "hFace": "#FFD75E", "hHi": "#FFF3C2", "hLo": "#C9A12E", "hPip": "#13182E", "hEdge": "#FFF3C2"}, "eiche": {"name": "Eiche", "face": "#D4A36A", "edge": "#26170E", "hi": "#ECC48E", "lo": "#A6753E", "pip": "#26170E", "hFace": "#F2C552", "hHi": "#FFF0B3", "hLo": "#B98A1E", "hPip": "#26170E", "hEdge": "#26170E"}}; }
+
+  vars(th, sk){
+    var t = this.T()[th] || this.T().papier, k = this.S()[sk === 'auto' || !sk ? t.skin : sk];
+    var m = { bg:t.bg, onBg:t.onBg, mutedBg:t.mutedBg, surface:t.surface, surfaceAlt:t.surfaceAlt, active:t.active, ink:t.ink, ink2:t.ink2, muted:t.muted,
+      struck:t.struck, acc:t.acc, onAcc:t.onAcc, danger:t.danger, dangerFill:t.dangerFill, ok:t.ok, okFill:t.okFill, held:t.held, onHeld:t.onHeld,
+      dither:t.dither, border:t.border, shadow:t.shadow, tray:t.tray, trayInk:t.trayInk, trayMuted:t.trayMuted, dock:t.dock, dockBorder:t.dockBorder,
+      dockShadow:t.dockShadow, tex:t.tex, texSize:t.texSize,
+      dFace:k.face, dEdge:k.edge, dHi:k.hi, dLo:k.lo, dPip:k.pip, hFace:k.hFace, hHi:k.hHi, hLo:k.hLo, hPip:k.hPip, hEdge:k.hEdge };
+    return Object.keys(m).map(function(x){ return '--' + x + ':' + m[x]; }).join(';');
+  }
+  pips(v, on, off){
+    var m = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
+    var out = []; for (var i=0;i<9;i++) out.push(m.indexOf(i) >= 0 ? on : off); return out;
+  }
+  dieStyle(d, held, known, anim){
+    var ps = Math.round(d * 0.15), pg = Math.round(d * 0.1);
+    return 'position:relative;width:' + d + 'px;height:' + d + 'px;box-sizing:border-box;border:3px solid ' + (held ? 'var(--hEdge)' : 'var(--dEdge)') + ';border-radius:' + Math.round(d * 0.16) + 'px;display:grid;grid-template-columns:repeat(3,' + ps + 'px);gap:' + pg + 'px;align-content:center;justify-content:center;flex:none;' +
+      (!known ? 'background:rgba(255,255,255,.05);border-style:dashed;border-color:var(--trayMuted);opacity:.6;' :
+       held ? 'background:var(--hFace);box-shadow:inset 0 -4px 0 0 var(--hLo),inset 0 3px 0 0 var(--hHi),4px 8px 0 0 rgba(0,0,0,.5);transform:translateY(-5px) scale(1.05);'
+            : 'background:var(--dFace);box-shadow:inset 0 -4px 0 0 var(--dLo),inset 0 3px 0 0 var(--dHi),3px 4px 0 0 rgba(0,0,0,.5);') +
+      'transition:transform 140ms steps(4);' + (anim ? 'animation:' + anim + ' .65s steps(10) both;' : '');
+  }
+  pipsFor(v, d, held){ var ps = Math.round(d * 0.15); return this.pips(v, 'background:' + (held ? 'var(--hPip)' : 'var(--dPip)') + ';width:' + ps + 'px;height:' + ps + 'px', 'width:' + ps + 'px;height:' + ps + 'px'); }
+
+  constructor(p){ super(p); this.state = { player: 0, held: [true,true,false,true,true], dice: [6,6,2,6,6], rolls: 2, spin: 0, preview: true }; }
+  score(id, d){
+    var c = [0,0,0,0,0,0,0], sum = 0; d.forEach(function(v){ c[v]++; sum += v; });
+    var mx = Math.max.apply(null, c), run = 0, longest = 0;
+    for (var i=1;i<=6;i++){ run = c[i] ? run + 1 : 0; longest = Math.max(longest, run); }
+    var face = { u1:1,u2:2,u3:3,u4:4,u5:5,u6:6 }[id]; if (face) return c[face] * face;
+    return { l1: mx >= 3 ? sum : 0, l2: mx >= 4 ? sum : 0, l3: (mx === 3 && c.indexOf(2) > 0) ? 25 : 0, l4: longest >= 4 ? 30 : 0, l5: longest === 5 ? 40 : 0, l6: mx === 5 ? 50 : 0, l7: sum }[id];
+  }
+  renderVals(){
+    var self = this, s = this.state, theme = this.props.theme || 'papier', D = 50, dark = ['filz','neon','schiefer'].indexOf(theme) >= 0;
+    var P = [ { n: 'Anna', c: dark ? '#6EA4FF' : '#2D5599', e: 'r', v: { u1: 3, u2: 6, u4: 12, l2: 'x', l4: 30 } },
+              { n: 'Ben', c: dark ? '#FF7A70' : '#B8322A', e: 't', v: { u1: 2, u3: 9, u5: 15, l3: 25, l7: 22 } },
+              { n: 'Mo & Lea', c: dark ? '#63E29B' : '#266E45', e: 'x', v: { u2: 4, u6: 18, l1: 21, l5: 40 } } ];
+    var me = P[s.player], vals = me.v;
+    function tot(v){ var t = 0, up = 0; Object.keys(v).forEach(function(k){ var x = v[k] === 'x' ? 0 : v[k]; t += x; if (k[0] === 'u') up += x; }); return t + (up >= 63 ? 35 : 0); }
+    var spec = [['u1','Einser',1],['u2','Zweier',2],['u3','Dreier',3],['u4','Vierer',4],['u5','Fünfer',5],['u6','Sechser',6],['s2','Bonus',0],
+      ['l1','Dreierpasch',0],['l2','Viererpasch',0],['l3','Full House',0],['l4','Kl. Straße',0],['l5','Gr. Straße',0],['l6','Fünferpasch',0],['l7','Chance',0]];
+    var up = 0; ['u1','u2','u3','u4','u5','u6'].forEach(function(k){ var x = vals[k]; up += (x == null || x === 'x') ? 0 : x; });
+    var rows = spec.map(function(d, i){
+      var id = d[0], q = vals[id], isB = id === 's2', prev = '', txt = '', x = q === 'x';
+      if (isB) txt = up >= 63 ? '35' : ''; else if (q != null) txt = x ? '–' : String(q); else if (s.preview && s.rolls) { var p = self.score(id, s.dice); if (p > 0) prev = String(p); }
+      return { label: d[1], face: d[2] > 0, pips: d[2] ? self.pips(d[2], 'background:var(--dPip);width:2px;height:2px', 'width:2px;height:2px') : [],
+        txt: txt || prev, isBonus: isB, meter: 'display:block;height:100%;width:' + Math.min(100, Math.round(up / 63 * 100)) + '%;background:' + (up >= 63 ? 'var(--ok)' : 'var(--ink2)'), meterTxt: up >= 63 ? '✓' : up + '/63',
+        row: 'display:flex;align-items:center;height:' + (i === 7 ? 30 : 27) + 'px;padding:0 12px;gap:10px;' + (i === 7 ? 'border-top:2px solid var(--border);padding-top:3px;' : '') + (isB ? 'background-image:repeating-conic-gradient(var(--dither) 0 25%,transparent 0 50%);background-size:4px 4px;' : ''),
+        cell: "margin-left:auto;min-width:52px;height:21px;display:flex;align-items:center;justify-content:center;font-family:'Jersey 15',sans-serif;font-size:" + (prev && !txt ? 17 : 21) + "px;" +
+          (x ? 'color:var(--struck);background-image:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--struck) calc(50% - 1px),var(--struck) calc(50% + 1px),transparent calc(50% + 1px));' : prev && !txt ? 'color:var(--muted);box-shadow:inset 0 0 0 1px var(--muted);border-radius:2px;' : txt ? 'color:var(--ink);' : 'background:var(--active);border-radius:2px;') };
+    });
+    var EM = { r: '<rect x="3" y="1" width="2" height="2"/><rect x="1" y="3" width="6" height="2"/><rect x="3" y="5" width="2" height="2"/>', t: '<rect x="3" y="1" width="2" height="2"/><rect x="2" y="3" width="4" height="2"/><rect x="1" y="5" width="6" height="2"/>', x: '<rect x="3" y="1" width="2" height="6"/><rect x="1" y="3" width="6" height="2"/>' };
+    return {
+      themeVars: this.vars(theme, this.props.skin),
+      tabs: P.map(function(p, i){ var on = i === s.player;
+        return { name: p.n, score: String(tot(p.v)), on: on ? 'true' : 'false', pick: function(){ self.setState({ player: i }); },
+          emInner: { r: 'width:7px;height:7px;background:#fff;transform:rotate(45deg)', t: 'width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #fff', x: 'width:10px;height:10px;background:linear-gradient(#fff,#fff) center/2px 10px no-repeat,linear-gradient(#fff,#fff) center/10px 2px no-repeat' }[p.e],
+          emStyle: 'width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex:none;background:' + p.c + ';color:#fff',
+          style: 'flex:1;min-width:0;height:' + (on ? 58 : 50) + 'px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 10px;box-sizing:border-box;text-align:left;' +
+            (on ? 'background:var(--surface);color:var(--ink);box-shadow:0 -3px 0 0 var(--border),-3px 0 0 0 var(--border),3px 0 0 0 var(--border),inset 0 4px 0 0 ' + p.c + ';z-index:2' : 'background:var(--surfaceAlt);color:var(--muted);box-shadow:0 -2px 0 0 var(--border),-2px 0 0 0 var(--border),2px 0 0 0 var(--border);opacity:.92;margin-top:8px') }; }),
+      rows: rows, grand: String(tot(vals)),
+      dice: [0,1,2,3,4].map(function(i){ var v = s.dice[i], h = s.held[i] && s.rolls > 0;
+        return { pips: self.pipsFor(v, D, h), pressed: h ? 'true' : 'false', aria: 'Würfel ' + v + (h ? ', gehalten' : ''),
+          tap: function(){ var nh = s.held.slice(); nh[i] = !nh[i]; self.setState({ held: nh }); },
+          style: self.dieStyle(D, h, true, !h && s.spin ? (s.spin % 2 ? 'rollA' : 'rollB') : '') }; }),
+      left: [0,1,2].map(function(i){ var on = i < 3 - s.rolls; return 'width:10px;height:10px;border-radius:2px;' + (on ? 'background:var(--onHeld)' : 'box-shadow:inset 0 0 0 2px var(--onHeld);opacity:.4'); }),
+      roll: function(){ if (s.rolls >= 3) return; var dd = s.dice.map(function(v, i){ return s.held[i] ? v : 1 + Math.floor(Math.random() * 6); }); self.setState({ dice: dd, rolls: s.rolls + 1, spin: s.spin + 1 }); },
+      rollOpacity: s.rolls >= 3 ? '.5' : '1'
+    };
+  }
+
+}
+</script>
+</body>
+</html>
