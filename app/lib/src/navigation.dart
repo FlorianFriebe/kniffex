@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../theme/kniffex_theme_enums.dart';
 import 'session.dart';
 
 bool motionEnabled(BuildContext context, SessionController session) =>
-    session.preferences.effects &&
     !session.preferences.reduceMotion &&
-    !MediaQuery.disableAnimationsOf(context);
+    !MediaQuery.disableAnimationsOf(context) &&
+    session.preferences.juiceLevel != KniffexJuiceLevel.aus;
 
 Route<void> screenRoute(
   BuildContext context,
   SessionController session,
   Widget screen,
 ) {
-  if (motionEnabled(context, session)) {
+  if (!session.preferences.reduceMotion &&
+      !MediaQuery.disableAnimationsOf(context)) {
     return MaterialPageRoute<void>(builder: (_) => screen);
   }
   return PageRouteBuilder<void>(

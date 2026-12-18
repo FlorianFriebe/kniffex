@@ -7,72 +7,216 @@ import 'package:flutter/services.dart';
 import 'package:kniffex_engine/kniffex_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/kniffex_theme_enums.dart';
+
 enum DiceMode { app, physical }
 
 enum PickResult { saved, noDice, mismatch, unavailable }
 
+const _unset = Object();
+
+/// Ereignis-Zusammenfassung nach einem Punkte-Eintrag für Juice & Haptik (§5.2).
+@immutable
+class ScoreFeedback {
+  const ScoreFeedback({
+    required this.sequence,
+    required this.slotId,
+    required this.category,
+    required this.points,
+    required this.struck,
+    required this.reachedUpperBonus,
+    required this.isFiveOfAKind,
+  });
+
+  final int sequence;
+  final String slotId;
+  final Category category;
+  final int points;
+  final bool struck;
+  final bool reachedUpperBonus;
+  final bool isFiveOfAKind;
+}
+
 class Preferences {
   const Preferences({
-    this.theme = ThemeMode.system,
-    this.effects = true,
+    this.tableTheme = KniffexTableTheme.papier,
+    this.followSystemTheme = true,
+    this.diceSkin,
+    this.juiceLevel = KniffexJuiceLevel.voll,
+    this.soundPack = KniffexSoundPack.holz,
+    this.showPreview = true,
+    this.largeNumbers = false,
+    this.leftHanded = false,
     this.reduceMotion = false,
     this.haptics = true,
-    this.sound = true,
     this.autoAdvance = true,
     this.keepAwake = false,
     this.defaultRules = RulePreset.official,
   });
 
-  factory Preferences.fromJson(Map<String, dynamic> json) => Preferences(
-    theme: ThemeMode.values.byName(json['theme'] as String),
-    effects: json['effects'] as bool,
-    reduceMotion: json['reduceMotion'] as bool,
-    haptics: json['haptics'] as bool,
-    sound: json['sound'] as bool,
-    autoAdvance: json['autoAdvance'] as bool,
-    keepAwake: json['keepAwake'] as bool,
-    defaultRules: RulePreset.values.byName(json['defaultRules'] as String),
-  );
+  factory Preferences.fromJson(Map<String, dynamic> json) {
+    // Abwärtskompatible Migration aus V0.1-Einstellungen
+    final hasV2Theme = json.containsKey('tableTheme');
+    KniffexTableTheme tableTheme = KniffexTableTheme.papier;
+    bool followSystemTheme = true;
 
-  final ThemeMode theme;
-  final bool effects;
+    if (hasV2Theme) {
+      tableTheme = _enumByName(
+        KniffexTableTheme.values,
+        json['tableTheme'] as String?,
+        KniffexTableTheme.papier,
+      );
+      followSystemTheme = (json['followSystemTheme'] as bool?) ?? true;
+    } else if (json['theme'] case final String legacyTheme) {
+      switch (legacyTheme) {
+        case 'dark':
+          tableTheme = KniffexTableTheme.filzGruen;
+          followSystemTheme = false;
+        case 'light':
+          tableTheme = KniffexTableTheme.papier;
+          followSystemTheme = false;
+        default:
+          tableTheme = KniffexTableTheme.papier;
+          followSystemTheme = true;
+      }
+    }
+
+    final rawSkin = json['diceSkin'] as String?;
+    final KniffexDiceSkin? diceSkin = rawSkin == null
+        ? null
+        : _enumByNameOrNull(KniffexDiceSkin.values, rawSkin);
+
+    final KniffexJuiceLevel juiceLevel;
+    if (json['juiceLevel'] case final String rawJuice) {
+      juiceLevel = _enumByName(
+        KniffexJuiceLevel.values,
+        rawJuice,
+        KniffexJuiceLevel.voll,
+      );
+    } else if (json['effects'] == false) {
+      juiceLevel = KniffexJuiceLevel.aus;
+    } else {
+      juiceLevel = KniffexJuiceLevel.voll;
+    }
+
+    final KniffexSoundPack soundPack;
+    if (json['soundPack'] case final String rawSound) {
+      soundPack = _enumByName(
+        KniffexSoundPack.values,
+        rawSound,
+        KniffexSoundPack.holz,
+      );
+    } else if (json['sound'] == false) {
+      soundPack = KniffexSoundPack.aus;
+    } else {
+      soundPack = KniffexSoundPack.holz;
+    }
+
+    return Preferences(
+      tableTheme: tableTheme,
+      followSystemTheme: followSystemTheme,
+      diceSkin: diceSkin,
+      juiceLevel: juiceLevel,
+      soundPack: soundPack,
+      showPreview: (json['showPreview'] as bool?) ?? true,
+      largeNumbers: (json['largeNumbers'] as bool?) ?? false,
+      leftHanded: (json['leftHanded'] as bool?) ?? false,
+      reduceMotion: (json['reduceMotion'] as bool?) ?? false,
+      haptics: (json['haptics'] as bool?) ?? true,
+      autoAdvance: (json['autoAdvance'] as bool?) ?? true,
+      keepAwake: (json['keepAwake'] as bool?) ?? false,
+      defaultRules: _enumByName(
+        RulePreset.values,
+        json['defaultRules'] as String?,
+        RulePreset.official,
+      ),
+    );
+  }
+
+  final KniffexTableTheme tableTheme;
+  final bool followSystemTheme;
+  final KniffexDiceSkin? diceSkin;
+  final KniffexJuiceLevel juiceLevel;
+  final KniffexSoundPack soundPack;
+  final bool showPreview;
+  final bool largeNumbers;
+  final bool leftHanded;
   final bool reduceMotion;
   final bool haptics;
-  final bool sound;
   final bool autoAdvance;
   final bool keepAwake;
   final RulePreset defaultRules;
 
+  /// Ermittelt das aktive Tisch-Theme unter Berücksichtigung der Systemkopplung.
+  KniffexTableTheme resolveTableTheme(Brightness platformBrightness) {
+    if (!followSystemTheme) return tableTheme;
+    return platformBrightness == Brightness.dark
+        ? KniffexTableTheme.filzGruen
+        : KniffexTableTheme.papier;
+  }
+
   Preferences copyWith({
-    ThemeMode? theme,
-    bool? effects,
+    KniffexTableTheme? tableTheme,
+    bool? followSystemTheme,
+    Object? diceSkin = _unset,
+    KniffexJuiceLevel? juiceLevel,
+    KniffexSoundPack? soundPack,
+    bool? showPreview,
+    bool? largeNumbers,
+    bool? leftHanded,
     bool? reduceMotion,
     bool? haptics,
-    bool? sound,
     bool? autoAdvance,
     bool? keepAwake,
     RulePreset? defaultRules,
   }) => Preferences(
-    theme: theme ?? this.theme,
-    effects: effects ?? this.effects,
+    tableTheme: tableTheme ?? this.tableTheme,
+    followSystemTheme: followSystemTheme ?? this.followSystemTheme,
+    diceSkin: identical(diceSkin, _unset)
+        ? this.diceSkin
+        : diceSkin as KniffexDiceSkin?,
+    juiceLevel: juiceLevel ?? this.juiceLevel,
+    soundPack: soundPack ?? this.soundPack,
+    showPreview: showPreview ?? this.showPreview,
+    largeNumbers: largeNumbers ?? this.largeNumbers,
+    leftHanded: leftHanded ?? this.leftHanded,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     haptics: haptics ?? this.haptics,
-    sound: sound ?? this.sound,
     autoAdvance: autoAdvance ?? this.autoAdvance,
     keepAwake: keepAwake ?? this.keepAwake,
     defaultRules: defaultRules ?? this.defaultRules,
   );
 
-  Map<String, Object> toJson() => {
-    'theme': theme.name,
-    'effects': effects,
+  Map<String, Object?> toJson() => {
+    'tableTheme': tableTheme.name,
+    'followSystemTheme': followSystemTheme,
+    'diceSkin': diceSkin?.name,
+    'juiceLevel': juiceLevel.name,
+    'soundPack': soundPack.name,
+    'showPreview': showPreview,
+    'largeNumbers': largeNumbers,
+    'leftHanded': leftHanded,
     'reduceMotion': reduceMotion,
     'haptics': haptics,
-    'sound': sound,
     'autoAdvance': autoAdvance,
     'keepAwake': keepAwake,
     'defaultRules': defaultRules.name,
   };
+}
+
+T _enumByName<T extends Enum>(List<T> values, String? name, T fallback) {
+  if (name == null) return fallback;
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return fallback;
+}
+
+T? _enumByNameOrNull<T extends Enum>(List<T> values, String name) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return null;
 }
 
 class Participant {
@@ -223,12 +367,14 @@ class SessionController extends ChangeNotifier {
   Future<void> _pendingSave = Future.value();
   bool _saveFailed = false;
   bool _disposed = false;
+  ScoreFeedback? _lastScoreFeedback;
 
   Evening? get evening => _evening;
   List<Evening> get history => List.unmodifiable(_history);
   Preferences get preferences => _preferences;
   bool get saveFailed => _saveFailed;
   Future<void> get saved => _pendingSave;
+  ScoreFeedback? get lastScoreFeedback => _lastScoreFeedback;
 
   Future<void> load() async {
     final raw = await _store.read();
@@ -253,6 +399,12 @@ class SessionController extends ChangeNotifier {
     _changed();
   }
 
+  void toggleShowPreview() {
+    updatePreferences(
+      _preferences.copyWith(showPreview: !_preferences.showPreview),
+    );
+  }
+
   void start({
     required List<Participant> players,
     required DiceMode diceMode,
@@ -270,6 +422,7 @@ class SessionController extends ChangeNotifier {
     if (_evening case final previous? when previous.isComplete) {
       _history.insert(0, previous);
     }
+    _lastScoreFeedback = null;
     _evening = Evening._(
       date: DateTime.now(),
       players: List.unmodifiable(players),
@@ -310,7 +463,7 @@ class SessionController extends ChangeNotifier {
         rolls: turn.rolls + 1,
       ),
     );
-    feedback();
+    hapticLight();
     return true;
   }
 
@@ -326,7 +479,7 @@ class SessionController extends ChangeNotifier {
     final held = {...turn.held};
     if (!held.remove(index)) held.add(index);
     _setTurn(TurnDice(turn.faces, held: held, rolls: turn.rolls));
-    feedback();
+    hapticSelection();
   }
 
   void addFace(int face) {
@@ -339,7 +492,7 @@ class SessionController extends ChangeNotifier {
       return;
     }
     _setTurn(TurnDice([...current.turn.faces, face]));
-    feedback();
+    hapticSelection();
   }
 
   void removeFace(int index) {
@@ -350,7 +503,7 @@ class SessionController extends ChangeNotifier {
       return;
     }
     _setTurn(TurnDice([...current.turn.faces]..removeAt(index)));
-    feedback();
+    hapticSelection();
   }
 
   void _setTurn(TurnDice turn) {
@@ -368,13 +521,19 @@ class SessionController extends ChangeNotifier {
     if (!turn.isReady) return PickResult.noDice;
     final points = previewAll(current.sheet, turn.faces)[category] ?? 0;
     if (points > 0) {
-      _record(current.game.record(current.currentSlot, category, turn.faces));
+      _record(
+        current.game.record(current.currentSlot, category, turn.faces),
+        category: category,
+        struck: false,
+      );
     } else if (confirmStrike) {
       _record(
         current.game.strike(current.currentSlot, category, dice: turn.faces),
+        category: category,
+        struck: true,
       );
     } else {
-      feedback(warning: true);
+      hapticMedium();
       return PickResult.mismatch;
     }
     return PickResult.saved;
@@ -384,17 +543,47 @@ class SessionController extends ChangeNotifier {
     final current = _evening!;
     if (current.sheet.scores.containsKey(category)) return false;
     try {
-      _record(current.game.enterScore(current.currentSlot, category, points));
+      _record(
+        current.game.enterScore(current.currentSlot, category, points),
+        category: category,
+        struck: points == 0,
+      );
       return true;
     } on ArgumentError {
+      hapticMedium();
       return false;
     }
   }
 
-  void _record(Game update) {
+  void _record(
+    Game update, {
+    required Category category,
+    required bool struck,
+  }) {
     final current = _evening!;
+    final slotId = current.currentSlot;
+    final before = current.game.sheets[slotId]!;
+    final after = update.sheets[slotId]!;
+    final points = after.scores[category] ?? 0;
+    final reachedUpperBonus = before.upperBonus == 0 && after.upperBonus > 0;
+    final gainedExtraKniffel =
+        after.extraKniffelBonus > before.extraKniffelBonus;
+    final isFiveOfAKind =
+        (category == Category.kniffel && points == Category.kniffel.maxScore) ||
+        gainedExtraKniffel;
+
+    _lastScoreFeedback = ScoreFeedback(
+      sequence: update.events.last.sequence,
+      slotId: slotId,
+      category: category,
+      points: points,
+      struck: struck,
+      reachedUpperBonus: reachedUpperBonus,
+      isFiveOfAKind: isFiveOfAKind,
+    );
+
     current._previousTurns[update.events.last.sequence] = current.turn;
-    current._drafts.remove(current.currentSlot);
+    current._drafts.remove(slotId);
     current._games[current.gameIndex] = update;
     if (_preferences.autoAdvance && !update.isComplete) {
       for (var offset = 1; offset <= current.players.length; offset++) {
@@ -405,7 +594,14 @@ class SessionController extends ChangeNotifier {
         }
       }
     }
-    feedback();
+
+    if (isFiveOfAKind) {
+      hapticHeavyDouble();
+    } else if (reachedUpperBonus || struck) {
+      hapticMedium();
+    } else {
+      hapticLight();
+    }
     _changed();
   }
 
@@ -419,7 +615,8 @@ class SessionController extends ChangeNotifier {
     current._selected = int.parse(event.slotId.substring(1));
     if (previous != null) current._drafts[event.slotId] = previous;
     current._games[current.gameIndex] = update;
-    feedback();
+    _lastScoreFeedback = null;
+    hapticSelection();
     _changed();
   }
 
@@ -432,6 +629,7 @@ class SessionController extends ChangeNotifier {
     current._selected = 0;
     current._drafts.clear();
     current._previousTurns.clear();
+    _lastScoreFeedback = null;
     _changed();
   }
 
@@ -440,18 +638,31 @@ class SessionController extends ChangeNotifier {
     if (!current.isComplete) throw StateError('Die Runde läuft noch.');
     _history.insert(0, current);
     _evening = null;
+    _lastScoreFeedback = null;
     _changed();
     return current;
   }
 
-  void feedback({bool warning = false}) {
-    if (_preferences.haptics) {
-      unawaited(
-        warning
-            ? HapticFeedback.mediumImpact()
-            : HapticFeedback.selectionClick(),
-      );
-    }
+  void hapticSelection() {
+    if (_preferences.haptics) unawaited(HapticFeedback.selectionClick());
+  }
+
+  void hapticLight() {
+    if (_preferences.haptics) unawaited(HapticFeedback.lightImpact());
+  }
+
+  void hapticMedium() {
+    if (_preferences.haptics) unawaited(HapticFeedback.mediumImpact());
+  }
+
+  void hapticHeavyDouble() {
+    if (!_preferences.haptics) return;
+    unawaited(HapticFeedback.heavyImpact());
+    Timer(const Duration(milliseconds: 90), () {
+      if (!_disposed && _preferences.haptics) {
+        unawaited(HapticFeedback.lightImpact());
+      }
+    });
   }
 
   void retrySave() => _changed();
