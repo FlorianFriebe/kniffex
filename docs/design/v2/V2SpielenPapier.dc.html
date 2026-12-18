@@ -61,6 +61,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
             </span>
           </sc-if>
           {{r.label}}
+          <sc-if value="{{r.isBonus}}" hint-placeholder-val="{{ false }}">
+            <span style="margin-left:auto;display:flex;align-items:center;gap:3px"><span style="width:22px;height:5px;box-shadow:0 0 0 1px var(--border);background:var(--surface)"><span style="{{r.meter}};display:block"></span></span><span style="font-size:9px;font-weight:700;color:var(--muted)">{{r.meterTxt}}</span></span>
+          </sc-if>
         </span>
         <span style="border-left:1px solid var(--border);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--ink2)">{{r.hint}}</span>
         <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
@@ -139,7 +142,7 @@ class Component extends DCLogic {
     var self = this, s = this.state, theme = this.props.theme || 'papier', D = 50;
     function toast(t, warn){ clearTimeout(self._tt); self.setState({ toast: t, warn: warn || null }); self._tt = setTimeout(function(){ self.setState({ toast: null, warn: null }); }, 2200); }
     var spec = [['u1','Einser','×1','c',1],['u2','Zweier','×2','c',2],['u3','Dreier','×3','c',3],['u4','Vierer','×4','c',4],['u5','Fünfer','×5','c',5],['u6','Sechser','×6','c',6],
-      ['s1','gesamt','→','s',0],['s2','Bonus ab 63','+35','b',0],['s3','oberer Teil','→','s',0],
+      ['s1','gesamt','→','s',0],['s2','Bonus','+35','b',0],['s3','oberer Teil','→','s',0],
       ['l1','Dreierpasch','Σ','c',0],['l2','Viererpasch','Σ','c',0],['l3','Full House','25','c',0],['l4','Kleine Straße','30','c',0],['l5','Große Straße','40','c',0],['l6','Fünferpasch','50','c',0],['l7','Chance','Σ','c',0],
       ['s4','unterer Teil','→','s',0],['s5','oberer Teil','→','s',0],['e1','Endsumme','→','e',0]];
     var g1 = { u1:'2',u2:'6',u3:'9',u4:'16',u5:'15',u6:'18',s1:'66',s2:'35',s3:'101',l1:'24',l2:'x',l3:'25',l4:'30',l5:'40',l6:'x',l7:'21',s4:'140',s5:'101',e1:'241' };
